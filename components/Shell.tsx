@@ -14,6 +14,7 @@ import { Suspense, useEffect, useState } from "react";
 import { queryCategories } from "@/lib/matching";
 import { clearRecentSearches, recordSearch, useRecentSearches } from "@/lib/taste";
 import { isMode, type Mode, type Product } from "@/lib/types";
+import { AccountButton } from "./AccountButton";
 import { CategoryBar } from "./CategoryBar";
 import { Logo } from "./Logo";
 import { PincodeChip } from "./PincodeChip";
@@ -136,6 +137,9 @@ function Landing() {
             Privacy
           </Link>
           <SavedLink />
+          <div className="ml-1">
+            <AccountButton />
+          </div>
         </nav>
       </SiteHeader>
 
@@ -300,7 +304,10 @@ function ResultsView() {
         <div className="flex min-w-0 flex-1 justify-center">
           <SearchBar variant="header" defaultValue={q} onSubmit={newSearch} />
         </div>
-        <SavedLink className="shrink-0" />
+        <div className="flex shrink-0 items-center justify-end gap-1">
+          <SavedLink />
+          <AccountButton />
+        </div>
       </SiteHeader>
 
       <motion.div

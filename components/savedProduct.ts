@@ -1,5 +1,5 @@
 import type { Product } from "@/lib/types";
-import type { SavedProduct } from "@/lib/wishlist";
+import type { SavedProduct } from "@/lib/savedProduct";
 
 /** Saved snapshots render with the normal product card. */
 export function savedToProduct(s: SavedProduct): Product {

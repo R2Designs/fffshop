@@ -48,6 +48,32 @@ See [`.env.example`](.env.example). All are optional.
 | `FLIPKART_AFFILIATE_ID` / `FLIPKART_AFFILIATE_TOKEN`                       | Flipkart Affiliate API (`Fk-Affiliate-Id` / `Fk-Affiliate-Token` headers) |
 | `AFFILIATE_FEED_NETWORK` / `AFFILIATE_FEED_URL` / `AFFILIATE_FEED_API_KEY` | Generic affiliate-network product feed (Cuelinks/EarnKaro/Admitad). Stub  |
 | `CUELINKS_PUBLISHER_ID` / `CUELINKS_API_KEY`                               | Convert outbound clicks into Cuelinks affiliate links                     |
+| `DATABASE_URL`                                                             | Postgres for accounts and sync (Neon via Vercel Marketplace)              |
+| `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`                                    | Session secret; optional public URL for OAuth callbacks                   |
+| `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET`                                | Google sign-in (OAuth web client)                                         |
+
+## Accounts and sync (optional)
+
+Google sign-in turns on only when `DATABASE_URL`, `BETTER_AUTH_SECRET`, `GOOGLE_CLIENT_ID` and
+`GOOGLE_CLIENT_SECRET` are all set. Without them the "Sign in" button is hidden and everything stays in
+localStorage, exactly as before.
+
+- **Auth:** [Better Auth](https://better-auth.com) (`lib/auth.ts`, routes at `/api/auth/*`), Google only.
+  Server code gets the user with `getSessionUser()` from `lib/auth-server.ts`.
+- **Database:** Postgres via Drizzle ORM (`lib/db`). Schema in `lib/db/schema/*.ts`, SQL migrations in
+  `drizzle/`. `pnpm build` applies pending migrations first when `DATABASE_URL` is set; `pnpm db:generate`
+  creates a new migration after a schema change.
+- **Data model:** `users` (+ Better Auth's `sessions`, `accounts`, `verifications`); `wishlist_items`
+  (one row per saved product with a snapshot of title, price, image, store; `price` is the price when
+  saved); `user_profiles` (pincode, recent searches, clicks).
+- **Sync** (`components/AccountProvider.tsx`): the first sign-in on a browser merges that browser's
+  data into the account (`POST /api/me/sync`); after that the account is the source of truth, pulled on
+  load and when the tab regains focus. Hearts are pushed per item (`/api/me/wishlist`), history and
+  pincode debounced (`PUT /api/me/profile`). Signing out clears the browser copy.
+
+Setup: add Neon from the Vercel Marketplace (sets `DATABASE_URL`), create a Google OAuth "Web
+application" client with redirect URI `https://<your-domain>/api/auth/callback/google` (and
+`http://localhost:3000/api/auth/callback/google` for local dev), then set the remaining variables.
 
 ## How it fits together
 
@@ -66,7 +92,10 @@ lib/
   retailers.ts          store registry (tier, domains, quick-commerce flag, colours)
   providers/            mock, amazonCreators, flipkart, affiliateFeed
   search.ts             provider fan-out, validation, dedupe, 10-min cache
-  wishlist.ts           saved (hearted) products in localStorage
+  wishlist.ts           saved (hearted) product snapshots in localStorage (synced when signed in)
+  auth.ts, auth-server.ts  Better Auth setup; getSessionUser()
+  db/                   Drizzle client + schema (users, wishlist_items, user_profiles)
+  userData.ts           server-side wishlist/profile reads, writes and first-login merge
   ranking.ts            dedupe (same brand + similar title → cheapest), per-mode sections, paging
   linkWrapper.ts        affiliate link conversion chain (Amazon tag → Cuelinks → plain)
   cache.ts              in-memory LRU with TTL

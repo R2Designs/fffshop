@@ -1,6 +1,6 @@
 import { isAllowedImageUrl } from "../imageHosts";
 import { getRetailer, isRetailerUrl } from "../retailers";
-import type { SavedProduct } from "../wishlist";
+import { parseSavedProduct, type SavedProduct } from "../savedProduct";
 
 /** A published, read-only snapshot of someone's saved products. */
 export interface SharedWishlist {
@@ -22,28 +22,6 @@ export interface ShareInput {
 }
 
 export const SHARE_LIMITS = { items: 200, title: 60, ownerName: 40, text: 200 } as const;
-
-/** Server-side parse of one item; lib/wishlist.ts is client-only (it uses React hooks). */
-function parseItem(x: unknown): SavedProduct | null {
-  if (!x || typeof x !== "object") return null;
-  const o = x as Record<string, unknown>;
-  const str = (v: unknown) => (typeof v === "string" ? v : "");
-  const num = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? v : undefined);
-  const id = str(o.id);
-  if (!id) return null;
-  return {
-    id,
-    title: str(o.title),
-    brand: str(o.brand) || undefined,
-    price: num(o.price) ?? 0,
-    mrp: num(o.mrp),
-    imageUrl: str(o.imageUrl),
-    productUrl: str(o.productUrl),
-    retailerId: str(o.retailerId),
-    tier: o.tier === "premium" || o.tier === "budget" ? o.tier : "everyday",
-    savedAt: num(o.savedAt) ?? 0,
-  };
-}
 
 const clip = (s: string, n: number) =>
   s
@@ -67,7 +45,7 @@ export function parseShareInput(body: unknown): ShareInput | string {
   const seen = new Set<string>();
   const items: SavedProduct[] = [];
   for (const raw of o.items.slice(0, SHARE_LIMITS.items * 2)) {
-    const p = parseItem(raw);
+    const p = parseSavedProduct(raw);
     if (!p || seen.has(p.id) || !p.title || !(p.price > 0)) continue;
     if (!isRetailerUrl(p.productUrl) || !getRetailer(p.retailerId)) continue;
     if (p.imageUrl && !isAllowedImageUrl(p.imageUrl)) p.imageUrl = "";

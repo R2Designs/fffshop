@@ -1,4 +1,6 @@
 import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
+import { isDbConfigured } from "../db";
+import { pgShareStore } from "./pgStore";
 import { memoryShareStore, type ShareStore } from "./store";
 
 /**
@@ -7,6 +9,7 @@ import { memoryShareStore, type ShareStore } from "./store";
  * and the share API answers 503.
  */
 export function getShareStore(): ShareStore | null {
+  if (isDbConfigured()) return pgShareStore();
   if (process.env.NODE_ENV !== "production") return memoryShareStore();
   return null;
 }

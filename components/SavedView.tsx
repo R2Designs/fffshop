@@ -4,16 +4,14 @@ import { AnimatePresence, motion } from "framer-motion";
 import Link from "next/link";
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { listSignature, publishShare, shareUrl, stopSharing, useMyShare } from "@/lib/share/client";
-import { useSavedProducts, type SavedProduct } from "@/lib/wishlist";
+import type { SavedProduct } from "@/lib/savedProduct";
+import { useSaved, useSavedProducts } from "@/lib/wishlist";
 import { HeartIcon } from "./PageFrame";
 import { ProductGrid } from "./ProductGrid";
 import { savedToProduct } from "./savedProduct";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 const noop = () => () => {};
-
-/** Entries saved before snapshots existed have only an id, so they can't be shown or shared. */
-const complete = (s: SavedProduct) => Boolean(s.title && s.productUrl);
 
 /**
  * Slot under each saved card for small per-item controls (the price-alert bell
@@ -24,9 +22,9 @@ function SavedItemExtras(_props: { item: SavedProduct }) {
 }
 
 export function SavedView() {
-  const all = useSavedProducts();
-  const items = useMemo(() => all.filter(complete).reverse(), [all]);
-  const hidden = all.length - items.length;
+  const items = useSavedProducts();
+  // Entries saved before snapshots existed have only an id, so they can't be shown or shared yet.
+  const hidden = Math.max(0, useSaved().size - items.length);
   // false during SSR and the first client render, so saved items never cause a hydration mismatch.
   const hydrated = useSyncExternalStore(
     noop,
@@ -75,8 +73,8 @@ export function SavedView() {
         )}
         {hydrated && hidden > 0 && (
           <p className="text-muted-ink mt-8 text-center text-sm">
-            {hidden} older {hidden === 1 ? "save" : "saves"} will appear here once{" "}
-            {hidden === 1 ? "it shows" : "they show"} up in your search results again.
+            {hidden} older {hidden === 1 ? "save is" : "saves are"} from before saved details were kept, so{" "}
+            {hidden === 1 ? "it" : "they"} can’t be shown or shared yet.
           </p>
         )}
       </div>

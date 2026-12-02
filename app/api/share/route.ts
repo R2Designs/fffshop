@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { LRUCache, singleton } from "@/lib/cache";
+import { getSessionUser } from "@/lib/auth-server";
 import { getShareStore, newEditToken } from "@/lib/share";
 import { clientIp, readJsonBody } from "@/lib/share/http";
 import { parseShareInput } from "@/lib/share/types";
@@ -32,7 +33,8 @@ export async function POST(req: NextRequest) {
   if (typeof input === "string") return NextResponse.json({ error: input }, { status: 400 });
 
   const { token, hash } = newEditToken();
-  const share = await store.create(input, { tokenHash: hash });
+  const user = await getSessionUser();
+  const share = await store.create(input, { tokenHash: hash, userId: user?.id });
   creates.set(ip, count + 1);
   return NextResponse.json(
     { id: share.id, token, path: `/w/${share.id}`, count: share.items.length },

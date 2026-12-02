@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from "react";
 import { readJSON, removeKey, subscribeStorage, writeJSON } from "../storage";
-import type { SavedProduct } from "../wishlist";
+import type { SavedProduct } from "../savedProduct";
 
 /** This browser's own published share (one per browser), with its edit token. */
 export interface MyShare {
