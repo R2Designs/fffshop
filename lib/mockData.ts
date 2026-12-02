@@ -26,6 +26,10 @@ const SEED: Record<Category, Row[]> = {
     ["Borosil Gooseneck Pour-over Kettle", "Borosil", 2990, 0, "pepperfry|croma", 0.6],
     ["Wonderchef Regalia Tea Kettle", "Wonderchef", 2299, 3200, "pepperfry", 0.5],
     ["Kent Glass Kettle with LED", "Kent", 1599, 2100, "zepto", 0.3],
+    // Premium brands on Amazon.in (each links to an Amazon search for the exact name).
+    ["Smeg KLF03 Electric Kettle, Pastel Blue", "Smeg", 15990, 0, "amazon-luxury", 0.9],
+    ["De'Longhi Icona Vintage Electric Kettle, Cream", "De'Longhi", 8990, 0, "amazon-luxury", 0.84],
+    ["KitchenAid 5KEK1722 Electric Kettle, Empire Red", "KitchenAid", 17990, 0, "amazon-luxury", 0.86],
   ],
   sneakers: [
     ["Golden Goose Super-Star Sneakers", "Golden Goose", 48000, 0, "tata-cliq-luxury", 0.96],
@@ -43,6 +47,10 @@ const SEED: Record<Category, Row[]> = {
     ["Bacca Bucci Chunky Sneakers", "Bacca Bucci", 1099, 2499, "meesho", 0.1],
     ["Women's Pastel Canvas Sneakers", "Generic", 449, 899, "meesho", 0.1],
     ["Converse Chuck 70 Hi, Parchment", "Converse", 6999, 0, "nykaa-fashion", 0.55],
+    // Premium brands on Amazon.in (each links to an Amazon search for the exact name).
+    ["Tommy Hilfiger Men's Leather Sneakers, White", "Tommy Hilfiger", 8999, 0, "amazon-luxury", 0.82],
+    ["Hugo Boss Men's Leather Low-top Sneakers", "Hugo Boss", 14990, 0, "amazon-luxury", 0.85],
+    ["Michael Kors Women's Keaton Slip-On Sneakers", "Michael Kors", 11990, 0, "amazon-luxury", 0.84],
   ],
   perfume: [
     [
@@ -67,6 +75,10 @@ const SEED: Record<Category, Row[]> = {
     ["Ajmal Wisal Dhahab EDP 50ml", "Ajmal", 1450, 1800, "amazon", 0.3],
     ["Villain Classic EDP 100ml", "Villain", 599, 899, "flipkart", 0.15],
     ["The Body Shop White Musk EDT 60ml", "The Body Shop", 1995, 0, "myntra", 0.3],
+    // Premium brands on Amazon.in (each links to an Amazon search for the exact name).
+    ["Versace Eros EDT 100ml", "Versace", 7900, 0, "amazon-luxury", 0.86],
+    ["Montblanc Explorer EDP 100ml", "Montblanc", 6900, 0, "amazon-luxury", 0.84],
+    ["Hugo Boss Bottled EDT 100ml", "Hugo Boss", 7500, 0, "amazon-luxury", 0.82],
   ],
   "table-lamp": [
     ["Good Earth Brass Lotus Table Lamp", "Good Earth", 18500, 0, "tata-cliq-luxury", 0.94],
@@ -88,6 +100,9 @@ const SEED: Record<Category, Row[]> = {
     ["IKEA FADO Table Lamp, White", "IKEA", 1990, 0, "ikea", 0.6],
     ["IKEA TERTIAL Work Lamp, Dark Grey", "IKEA", 1490, 0, "ikea", 0.45],
     ["IKEA LAMPAN Table Lamp, White", "IKEA", 399, 0, "ikea", 0.25],
+    // Premium brands on Amazon.in (each links to an Amazon search for the exact name).
+    ["Philips Hue Go Portable Table Lamp", "Philips Hue", 8999, 0, "amazon-luxury", 0.84],
+    ["Philips Hue Iris Table Lamp", "Philips Hue", 12999, 0, "amazon-luxury", 0.86],
   ],
   headphones: [
     ["Bang & Olufsen Beoplay H95", "Bang & Olufsen", 89990, 0, "tata-cliq-luxury", 0.95],
@@ -105,6 +120,10 @@ const SEED: Record<Category, Row[]> = {
     ["Wired Pastel Earphones", "Generic", 199, 499, "meesho", 0.05],
     ["Nothing Headphone (1)", "Nothing", 21999, 0, "flipkart", 0.7],
     ["Urbanista Los Angeles, Sage", "Urbanista", 15999, 0, "myntra", 0.6],
+    // Premium brands on Amazon.in (each links to an Amazon search for the exact name).
+    ["Bose QuietComfort Ultra Headphones", "Bose", 35900, 0, "amazon-luxury", 0.9],
+    ["Sennheiser Momentum 4 Wireless Headphones", "Sennheiser", 29990, 0, "amazon-luxury", 0.88],
+    ["Bang & Olufsen Beoplay H95 Headphones", "Bang & Olufsen", 89990, 0, "amazon-luxury", 0.94],
   ],
   "linen-shirt": [
     ["Loro Piana André Linen Shirt", "Loro Piana", 98000, 0, "tata-cliq-luxury", 0.98],
@@ -127,6 +146,9 @@ const SEED: Record<Category, Row[]> = {
     ["Bewakoof Linen Shirt", "Bewakoof", 999, 1499, "flipkart", 0.15],
     ["Symbol Linen Blend Shirt", "Symbol", 699, 1999, "amazon", 0.15],
     ["Pastel Linen Shirt for Women", "Generic", 399, 899, "meesho", 0.1],
+    // Premium brands on Amazon.in (each links to an Amazon search for the exact name).
+    ["Tommy Hilfiger Men's Linen Shirt", "Tommy Hilfiger", 5999, 0, "amazon-luxury", 0.82],
+    ["Calvin Klein Men's Linen Blend Shirt", "Calvin Klein", 6499, 0, "amazon-luxury", 0.82],
   ],
   handbag: [
     ["Coach Tabby Shoulder Bag 26", "Coach", 39500, 0, "tata-cliq-luxury|ajio-luxe", 0.88],
@@ -143,6 +165,10 @@ const SEED: Record<Category, Row[]> = {
     ["Eden & Ivy Tote Bag", "Eden & Ivy", 699, 1599, "amazon", 0.15],
     ["Dressberry Pleated Shoulder Bag", "Dressberry", 899, 1999, "myntra", 0.25],
     ["Chumbak Toile Print Tote", "Chumbak", 1295, 0, "amazon", 0.45],
+    // Premium brands on Amazon.in (each links to an Amazon search for the exact name).
+    ["Michael Kors Jet Set Travel Large Tote", "Michael Kors", 24990, 0, "amazon-luxury", 0.9],
+    ["Guess Women's Noelle Tote Bag", "Guess", 9999, 0, "amazon-luxury", 0.84],
+    ["Kate Spade New York Women's Tote Bag", "Kate Spade", 21990, 0, "amazon-luxury", 0.88],
   ],
   "coffee-maker": [
     ["De'Longhi La Specialista Arte Evo", "De'Longhi", 79990, 0, "tata-cliq-luxury|croma", 0.9],
@@ -163,6 +189,10 @@ const SEED: Record<Category, Row[]> = {
     // IKEA sample listings (prices are illustrative until a feed is connected)
     ["IKEA UPPHETTA Coffee/Tea Maker", "IKEA", 549, 0, "ikea", 0.35],
     ["IKEA METALLISK Espresso Maker", "IKEA", 1490, 0, "ikea", 0.45],
+    // Premium brands on Amazon.in (each links to an Amazon search for the exact name).
+    ["De'Longhi Dedica EC685 Espresso Machine", "De'Longhi", 22990, 0, "amazon-luxury", 0.88],
+    ["Philips 3200 LatteGo Fully Automatic Espresso Machine", "Philips", 59990, 0, "amazon-luxury", 0.9],
+    ["Nespresso Vertuo Next Coffee Machine", "Nespresso", 14990, 0, "amazon-luxury", 0.84],
   ],
 };
 

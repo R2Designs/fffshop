@@ -9,6 +9,7 @@ import type { Mode, PagedSection, SearchResponse } from "@/lib/types";
 import { EmptyState, ErrorState } from "./EmptyState";
 import { ProductGrid } from "./ProductGrid";
 import { SkeletonGrid } from "./SkeletonGrid";
+import { StoreSearchLinks } from "./StoreSearchLinks";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -237,11 +238,17 @@ export function Results({ q, mode }: { q: string; mode: Mode }) {
     body = <ErrorState onRetry={() => setRetry((n) => n + 1)} />;
   } else if (state?.status === "ok" && state.total === 0) {
     bodyKey = "empty";
-    body = <EmptyState query={q} />;
+    body = (
+      <>
+        <StoreSearchLinks query={q} className="mb-10" />
+        <EmptyState query={q} />
+      </>
+    );
   } else if (state?.status === "ok") {
     bodyKey = `ok-${state.query}`;
     body = (
       <div className={`space-y-14 transition-opacity duration-300 ${reshuffling ? "opacity-60" : ""}`}>
+        <StoreSearchLinks query={q} />
         {state.sections.map((s, i) => (
           <motion.section
             key={s.id}

@@ -144,6 +144,18 @@ export const RETAILERS: Retailer[] = [
     searchUrl: (q) => `https://www.ikea.com/in/en/search/?q=${enc(q)}`,
   },
 
+  {
+    // Premium brands sold on Amazon.in (Amazon Luxury Stores). Same domain and
+    // affiliate tag as "amazon", but listed with the premium stores.
+    id: "amazon-luxury",
+    name: "Amazon Luxury",
+    tier: "premium",
+    homepage: "https://www.amazon.in/luxury",
+    domains: ["amazon.in"],
+    monogram: "AX",
+    brandColor: "#232F3E",
+    searchUrl: (q) => `https://www.amazon.in/s?k=${enc(q)}`,
+  },
   // ── Budget ──────────────────────────────────────────────────────────
   {
     id: "amazon",

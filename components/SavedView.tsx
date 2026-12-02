@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import Link from "next/link";
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { listSignature, publishShare, shareUrl, stopSharing, useMyShare } from "@/lib/share/client";
+import { isSampleListing } from "@/lib/sampleListing";
 import type { SavedProduct } from "@/lib/savedProduct";
 import { useSaved, useSavedProducts } from "@/lib/wishlist";
 import { HeartIcon } from "./PageFrame";
@@ -16,6 +17,8 @@ const noop = () => () => {};
 
 /** Small per-item controls under each saved card: the price-alert bell (signed-in only). */
 function SavedItemExtras({ item }: { item: SavedProduct }) {
+  // No price alerts on sample listings: their prices are made up.
+  if (isSampleListing(item)) return null;
   return (
     <div className="mt-2 px-0.5">
       <PriceAlertToggle productId={item.id} title={item.title} />

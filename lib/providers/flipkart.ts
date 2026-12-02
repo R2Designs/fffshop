@@ -13,11 +13,14 @@ import type { LookupOptions, Product, SearchOptions, SearchProvider } from "../t
  *   - 20 requests/second (token bucket below, shared by every call in this process)
  *   - Category feed URLs expire after ~10 hours, so they are cached for at most 9h.
  *
- * TODO(flipkart): confirm the response fields below against the current
- * Flipkart Affiliate API docs once the account is approved.
+ * Field names follow the Product Feed 1.0 docs (productBaseInfoV1 …). The
+ * search and product-by-id responses are read defensively (results under
+ * "products" or "productInfoList", or a bare item), because Flipkart's docs
+ * only spell out the feed shape. Once keys are set, GET /api/admin/providers
+ * shows the raw response keys and the first mapped product, to confirm this.
  */
 
-const API = "https://affiliate-api.flipkart.net/affiliate";
+export const API = "https://affiliate-api.flipkart.net/affiliate";
 const FEED_TTL_MS = 9 * 60 * 60 * 1000; // stay safely under the ~10h expiry
 
 const acquire = singleton("flipkartLimiter", () => createRateLimiter(20));
@@ -28,7 +31,7 @@ const creds = () => ({
   token: process.env.FLIPKART_AFFILIATE_TOKEN,
 });
 
-async function fkFetch(url: string, signal: AbortSignal): Promise<unknown> {
+export async function fkFetch(url: string, signal: AbortSignal): Promise<unknown> {
   const { id, token } = creds();
   await acquire(signal);
   const res = await fetch(url, {
@@ -65,7 +68,7 @@ export async function getCategoryFeeds(signal: AbortSignal): Promise<Record<stri
 }
 
 type FkPrice = { amount?: number };
-type FkProduct = {
+export type FkProduct = {
   productBaseInfoV1?: {
     productId?: string;
     title?: string;
@@ -75,14 +78,46 @@ type FkProduct = {
     flipkartSpecialPrice?: FkPrice;
     flipkartSellingPrice?: FkPrice;
     maximumRetailPrice?: FkPrice;
+    /** A JSON string in the docs, e.g. '[[{"title":"Home"},{"title":"Kettles"}]]'. */
     categoryPath?: string;
+    inStock?: boolean;
   };
 };
 
+/** Results may sit under "products" or "productInfoList", or be a single bare item. */
+export function extractItems(data: unknown): FkProduct[] {
+  if (!data || typeof data !== "object") return [];
+  const d = data as { products?: unknown; productInfoList?: unknown; productBaseInfoV1?: unknown };
+  if (Array.isArray(d.products)) return d.products as FkProduct[];
+  if (Array.isArray(d.productInfoList)) return d.productInfoList as FkProduct[];
+  if (d.productBaseInfoV1) return [d as FkProduct];
+  return [];
+}
+
+/** Turn Flipkart's categoryPath (JSON string or plain text) into "Home > Kettles". */
+function readableCategory(raw: string | undefined): string | undefined {
+  if (!raw) return undefined;
+  try {
+    const parsed = JSON.parse(raw) as unknown;
+    const titles: string[] = [];
+    const walk = (v: unknown) => {
+      if (Array.isArray(v)) v.forEach(walk);
+      else if (v && typeof v === "object" && typeof (v as { title?: unknown }).title === "string")
+        titles.push((v as { title: string }).title);
+    };
+    walk(parsed);
+    if (titles.length) return titles.join(" > ");
+  } catch {
+    // not JSON: use as-is
+  }
+  return raw;
+}
+
 const ID_PREFIX = "flipkart--";
 
-function toProduct(item: FkProduct): Product[] {
+export function toProduct(item: FkProduct): Product[] {
   const b = item.productBaseInfoV1;
+  if (b?.inStock === false) return [];
   const price = b?.flipkartSpecialPrice?.amount ?? b?.flipkartSellingPrice?.amount;
   if (!b?.productId || !b.title || !b.productUrl || !price) return [];
   const images = b.imageUrls ?? {};
@@ -98,7 +133,7 @@ function toProduct(item: FkProduct): Product[] {
       productUrl: b.productUrl,
       retailerId: "flipkart",
       tier: "budget",
-      category: b.categoryPath,
+      category: readableCategory(b.categoryPath),
     },
   ];
 }
@@ -113,13 +148,11 @@ export const flipkartProvider: SearchProvider = {
   },
   async search(q: string, { limit, signal }: SearchOptions): Promise<Product[]> {
     const url = `${API}/1.0/search.json?query=${encodeURIComponent(q)}&resultCount=${Math.min(limit, 10)}`;
-    const data = (await fkFetch(url, signal)) as { products?: FkProduct[] };
-    return (data.products ?? []).flatMap(toProduct);
+    return extractItems(await fkFetch(url, signal)).flatMap(toProduct);
   },
   /**
    * Current price for saved Flipkart products, one Product API call per id
    * (shares the 20 req/s limiter with search).
-   * TODO(flipkart): confirm the product.json path and response shape once approved.
    */
   async lookup(ids: string[], { signal }: LookupOptions): Promise<Product[]> {
     const out: Product[] = [];
@@ -127,11 +160,8 @@ export const flipkartProvider: SearchProvider = {
       if (!id.startsWith(ID_PREFIX)) continue;
       const pid = id.slice(ID_PREFIX.length);
       try {
-        const data = (await fkFetch(
-          `${API}/1.0/product.json?id=${encodeURIComponent(pid)}`,
-          signal,
-        )) as FkProduct;
-        out.push(...toProduct(data));
+        const data = await fkFetch(`${API}/1.0/product.json?id=${encodeURIComponent(pid)}`, signal);
+        out.push(...extractItems(data).flatMap(toProduct));
       } catch (err) {
         if (signal.aborted) throw err;
         // Delisted or temporarily failing: skip this id, keep checking the rest.
