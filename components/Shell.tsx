@@ -42,20 +42,20 @@ function Landing() {
     <motion.main
       id="main"
       key="landing"
-      className={`flex flex-1 flex-col items-center px-4 pb-[24vh] pt-[14vh] sm:pt-[18vh] ${
+      className={`flex flex-1 flex-col items-center px-4 pt-[14vh] pb-[24vh] sm:pt-[18vh] ${
         present ? "" : "pointer-events-none absolute inset-x-0 top-0"
       }`}
       exit={{ opacity: 1 }}
     >
       <motion.div {...heroFade} className="flex flex-col items-center text-center">
         <Logo size="lg" />
-        <h1 className="mt-8 font-serif text-[2.6rem] font-medium leading-[1.05] sm:text-6xl">
+        <h1 className="mt-8 font-serif text-[2.6rem] leading-[1.05] font-medium sm:text-6xl">
           Search for your <em className="font-semibold">product</em>
         </h1>
-        <p lang="fr" className="mt-4 font-serif text-xl italic text-ink/85 sm:text-2xl">
+        <p lang="fr" className="text-ink/85 mt-4 font-serif text-xl italic sm:text-2xl">
           Tout ce que vous désirez, en un regard.
         </p>
-        <p className="mt-1 text-sm text-muted-ink">Everything you desire, at a glance.</p>
+        <p className="text-muted-ink mt-1 text-sm">Everything you desire, at a glance.</p>
       </motion.div>
 
       <div className="mt-10 flex w-full justify-center">
@@ -68,13 +68,15 @@ function Landing() {
         className="mt-6 flex max-w-[720px] flex-wrap justify-center gap-2"
       >
         {SUGGESTIONS.map((s, i) => {
-          const tint = ["bg-blush", "bg-lavande", "bg-pistache", "bg-bleu-poudre", "bg-beurre", "bg-blush"][i];
+          const tint = ["bg-blush", "bg-lavande", "bg-pistache", "bg-bleu-poudre", "bg-beurre", "bg-blush"][
+            i
+          ];
           return (
             <li key={s}>
               <button
                 type="button"
                 onClick={() => go(s)}
-                className={`${tint} rounded-full px-4 py-2 text-sm text-ink/90 shadow-sm transition-transform duration-300 hover:-translate-y-0.5`}
+                className={`${tint} text-ink/90 rounded-full px-4 py-2 text-sm shadow-sm transition-transform duration-300 hover:-translate-y-0.5`}
               >
                 {s}
               </button>
@@ -86,11 +88,11 @@ function Landing() {
       {recent.length > 0 && (
         <motion.div {...heroFade} className="mt-8 flex max-w-[720px] flex-col items-center gap-2">
           <div className="flex items-center gap-3">
-            <h2 className="font-serif text-lg italic text-ink/85">Recent searches</h2>
+            <h2 className="text-ink/85 font-serif text-lg italic">Recent searches</h2>
             <button
               type="button"
               onClick={clearRecentSearches}
-              className="rounded text-xs text-muted-ink underline-offset-2 hover:underline"
+              className="text-muted-ink rounded text-xs underline-offset-2 hover:underline"
             >
               Clear
             </button>
@@ -101,9 +103,17 @@ function Landing() {
                 <button
                   type="button"
                   onClick={() => go(s)}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-lavande bg-white/55 px-3.5 py-1.5 text-sm text-ink/90 backdrop-blur-md transition-transform duration-300 hover:-translate-y-0.5"
+                  className="border-lavande text-ink/90 inline-flex items-center gap-1.5 rounded-full border bg-white/55 px-3.5 py-1.5 text-sm backdrop-blur-md transition-transform duration-300 hover:-translate-y-0.5"
                 >
-                  <svg aria-hidden viewBox="0 0 24 24" className="h-3.5 w-3.5 text-muted-ink" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round">
+                  <svg
+                    aria-hidden
+                    viewBox="0 0 24 24"
+                    className="text-muted-ink h-3.5 w-3.5"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth={1.8}
+                    strokeLinecap="round"
+                  >
                     <circle cx="12" cy="12" r="8" />
                     <path d="M12 8v4l2.5 2" />
                   </svg>
@@ -147,7 +157,7 @@ function ResultsView() {
       exit={{ opacity: 0, transition: { duration: 0.3 } }}
     >
       <Toile />
-      <header className="sticky top-0 z-40 border-b border-white/50 bg-creme/55 backdrop-blur-xl">
+      <header className="bg-creme/55 sticky top-0 z-40 border-b border-white/50 backdrop-blur-xl">
         <div className="mx-auto flex max-w-[1600px] flex-wrap items-center gap-x-3 gap-y-2.5 px-4 py-3 sm:gap-x-5 sm:px-6">
           <motion.div
             initial={{ opacity: 0, x: -12 }}
@@ -160,7 +170,11 @@ function ResultsView() {
             </Link>
           </motion.div>
           <div className="flex min-w-0 flex-1 justify-center xl:justify-start">
-            <SearchBar variant="header" defaultValue={q} onSubmit={(nq) => router.push(searchHref(nq, mode))} />
+            <SearchBar
+              variant="header"
+              defaultValue={q}
+              onSubmit={(nq) => router.push(searchHref(nq, mode))}
+            />
           </div>
           <motion.div
             className="flex w-full flex-wrap items-center justify-between gap-2 xl:w-auto xl:justify-end xl:gap-3"
@@ -168,15 +182,12 @@ function ResultsView() {
             animate={{ opacity: 1, y: 0, transition: { delay: 0.2, duration: 0.4, ease: EASE } }}
             exit={{ opacity: 0, transition: { duration: 0.2 } }}
           >
-            <ModeTabs
-              mode={mode}
-              onChange={(m) => router.replace(searchHref(q, m), { scroll: false })}
-            />
+            <ModeTabs mode={mode} onChange={(m) => router.replace(searchHref(q, m), { scroll: false })} />
             <PincodeChip />
           </motion.div>
         </div>
       </header>
-      <main id="main" className="mx-auto w-full max-w-[1600px] flex-1 px-4 pb-8 pt-6 sm:px-6 sm:pt-8">
+      <main id="main" className="mx-auto w-full max-w-[1600px] flex-1 px-4 pt-6 pb-8 sm:px-6 sm:pt-8">
         <h1 className="sr-only">Results for {q}</h1>
         <Results q={q} mode={mode} />
       </main>

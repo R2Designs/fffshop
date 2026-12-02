@@ -58,16 +58,31 @@ body {
 
 /* ───────────────────────── Background blobs ───────────────────────── */
 @keyframes vista-drift-a {
-  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
-  50% { transform: translate3d(12vw, 8vh, 0) scale(1.15); }
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(12vw, 8vh, 0) scale(1.15);
+  }
 }
 @keyframes vista-drift-b {
-  0%, 100% { transform: translate3d(0, 0, 0) scale(1.1); }
-  50% { transform: translate3d(-10vw, -6vh, 0) scale(0.9); }
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1.1);
+  }
+  50% {
+    transform: translate3d(-10vw, -6vh, 0) scale(0.9);
+  }
 }
 @keyframes vista-drift-c {
-  0%, 100% { transform: translate3d(0, 0, 0) scale(0.95); }
-  50% { transform: translate3d(6vw, -10vh, 0) scale(1.2); }
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(0.95);
+  }
+  50% {
+    transform: translate3d(6vw, -10vh, 0) scale(1.2);
+  }
 }
 .vista-blob {
   position: absolute;
@@ -76,14 +91,24 @@ body {
   opacity: 0.55;
   will-change: transform;
 }
-.vista-blob-a { animation: vista-drift-a 26s var(--ease-vista) infinite; }
-.vista-blob-b { animation: vista-drift-b 22s var(--ease-vista) infinite; }
-.vista-blob-c { animation: vista-drift-c 30s var(--ease-vista) infinite; }
+.vista-blob-a {
+  animation: vista-drift-a 26s var(--ease-vista) infinite;
+}
+.vista-blob-b {
+  animation: vista-drift-b 22s var(--ease-vista) infinite;
+}
+.vista-blob-c {
+  animation: vista-drift-c 30s var(--ease-vista) infinite;
+}
 
 /* ───────────────────────── Skeleton shimmer ───────────────────────── */
 @keyframes vista-shimmer {
-  0% { background-position: -200% 0; }
-  100% { background-position: 200% 0; }
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
 }
 .vista-shimmer {
   background: linear-gradient(
@@ -100,17 +125,17 @@ body {
 
 /* ───────────────────────── Vinyl spin ───────────────────────── */
 @keyframes vista-spin {
-  to { transform: rotate(360deg); }
+  to {
+    transform: rotate(360deg);
+  }
 }
-.vista-spin { animation: vista-spin 4s linear infinite; }
+.vista-spin {
+  animation: vista-spin 4s linear infinite;
+}
 
 /* Café-awning stripes used by the active mode pill */
 .vista-awning {
-  background-image: repeating-linear-gradient(
-    90deg,
-    var(--blush) 0 10px,
-    var(--creme) 10px 20px
-  );
+  background-image: repeating-linear-gradient(90deg, var(--blush) 0 10px, var(--creme) 10px 20px);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -119,5 +144,7 @@ body {
   .vista-spin {
     animation: none !important;
   }
-  html { scroll-behavior: auto; }
+  html {
+    scroll-behavior: auto;
+  }
 }

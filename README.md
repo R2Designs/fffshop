@@ -1,36 +1,170 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Vista
 
-## Getting Started
+> _Tout ce que vous désirez, en un regard._ Everything you desire, at a glance.
 
-First, run the development server:
+Vista is a product search for India: type “kettle” and see options from luxury, everyday/quick-commerce
+and budget stores in one calm, pastel, Parisian-boutique-style page. Clicking a product opens it on the
+store’s own site; Vista never handles checkout.
+
+Built with Next.js (App Router) + TypeScript (strict), Tailwind CSS v4, Framer Motion and Tone.js.
+
+## Run it locally
+
+Requires Node 20+ and pnpm (via Corepack, which ships with Node).
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+corepack enable          # once, makes `pnpm` available
+pnpm install
+cp .env.example .env.local   # optional: everything works with no keys
+pnpm dev                     # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Other scripts:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| Command          | What it does                  |
+| ---------------- | ----------------------------- |
+| `pnpm build`     | Production build              |
+| `pnpm start`     | Serve the production build    |
+| `pnpm lint`      | ESLint                        |
+| `pnpm typecheck` | `tsc --noEmit`                |
+| `pnpm format`    | Prettier (with Tailwind sort) |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+With no API keys, Vista uses a built-in sample catalogue (~150 listings across 8 categories and 13
+stores) with locally generated pastel placeholder images, so everything works offline.
 
-## Learn More
+## Environment variables
 
-To learn more about Next.js, take a look at the following resources:
+See [`.env.example`](.env.example). All are optional.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+| Variable                                                                   | Purpose                                                                   |
+| -------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| `NEXT_PUBLIC_SITE_URL`                                                     | Public URL for OG/sitemap/canonical links                                 |
+| `NEXT_PUBLIC_CONTACT_EMAIL`                                                | Contact address shown on `/privacy`                                       |
+| `VISTA_DISABLE_MOCK`                                                       | `1` hides the sample catalogue                                            |
+| `AMAZON_CREATORS_CREDENTIAL_ID` / `_SECRET`, `AMAZON_MARKETPLACE`          | Amazon Creators API (replaces PA-API, retired 15 May 2026). Stub for now  |
+| `AMAZON_ASSOCIATE_TAG`                                                     | Associates tag; added to every outbound amazon.in link right away         |
+| `FLIPKART_AFFILIATE_ID` / `FLIPKART_AFFILIATE_TOKEN`                       | Flipkart Affiliate API (`Fk-Affiliate-Id` / `Fk-Affiliate-Token` headers) |
+| `AFFILIATE_FEED_NETWORK` / `AFFILIATE_FEED_URL` / `AFFILIATE_FEED_API_KEY` | Generic affiliate-network product feed (Cuelinks/EarnKaro/Admitad). Stub  |
+| `CUELINKS_PUBLISHER_ID` / `CUELINKS_API_KEY`                               | Convert outbound clicks into Cuelinks affiliate links                     |
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## How it fits together
 
-## Deploy on Vercel
+```
+app/
+  (main)/layout.tsx     persistent <Shell> for "/" and "/search" (enables the shared-layout transition)
+  (info)/about, privacy trust pages
+  api/search/route.ts   fan-out search: GET ?q=&mode=&page=&pin=
+  api/pincode/route.ts  reverse-geocode, only after "Use my location"
+  go/[id]/route.ts      outbound click → log → linkWrapper → 302
+  ph/[file]/route.ts    pastel SVG placeholder images for the mock catalogue
+components/             SearchBar, ModeTabs, ProductGrid, ProductTile, PriceTag, MusicPlayer,
+                        Logo, Background, SkeletonGrid, EmptyState, PincodeChip, Shell, Results
+lib/
+  types.ts              Product, SearchProvider, Mode…
+  retailers.ts          store registry (tier, domains, quick-commerce flag, colours)
+  providers/            mock, amazonCreators, flipkart, affiliateFeed
+  ranking.ts            dedupe (same brand + similar title → cheapest), per-mode sections, paging
+  linkWrapper.ts        affiliate link conversion chain (Amazon tag → Cuelinks → plain)
+  cache.ts              in-memory LRU with TTL
+  taste.ts              local search/click history + taste profile
+  music/engine.ts       track crossfader + Tone.js lo-fi generator
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+**Search API.** `/api/search` calls every enabled provider in parallel. Each gets its own 2.5s timeout
+(`AbortController` + `Promise.allSettled`). Results are validated, de-duplicated, ranked for the mode,
+paginated 24 at a time and cached in memory for 10 minutes. The response shape is
+`{ query, mode, page, pageSize, total, hasMore, sections: [{ id, title, products }], tookMs }`.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+**Modes.** _All_ shows three sections: La Sélection (premium), L’Essentiel (everyday) and Les Bonnes
+Affaires (budget). _Something Unique_ shows only premium items, ranked by curation score. _Budget_
+shows everything, cheapest first.
+
+**Outbound clicks.** Tiles link to `/go/<id>?u=<url>` with `rel="noopener noreferrer sponsored"`. The
+route looks the product up (falling back to `u`, but only if it is a known retailer domain, so it can’t
+be used as an open redirect), logs the click, runs the URL through `lib/linkWrapper.ts`, and redirects.
+
+### Add a provider
+
+1. Create `lib/providers/myStore.ts` exporting a `SearchProvider`:
+   ```ts
+   export const myStoreProvider: SearchProvider = {
+     id: "my-store",
+     name: "My Store",
+     tier: "everyday",
+     enabled: () => Boolean(process.env.MY_STORE_KEY),
+     async search(q, { limit, signal, pincode }) {
+       /* call the official API with `signal`, map to Product[] */
+     },
+   };
+   ```
+2. Add it to `PROVIDERS` in `lib/providers/index.ts`.
+3. If it’s a new store, add it to `RETAILERS` in `lib/retailers.ts` (its `domains` power the `/go` allowlist).
+4. Put its keys in `.env.example`.
+
+### Add an affiliate link network
+
+Implement `LinkWrapper` (`enabled`, `accepts`, `wrap`) in `lib/linkWrapper.ts` and add it to `WRAPPERS`.
+The first enabled wrapper that accepts a URL wins; errors fall through to the next one.
+
+## Data sources and scraping
+
+**Vista does not scrape.** All real product data must come from official APIs or affiliate-network product
+feeds. Do not add code that bypasses robots.txt, terms of service, logins, rate limits or CAPTCHAs.
+Respect each API’s limits (the Flipkart adapter enforces 20 requests/second and never caches feed URLs
+longer than 9 hours, because they expire after about 10).
+
+### Provider status
+
+| Source                 | Status                                                                                                   |
+| ---------------------- | -------------------------------------------------------------------------------------------------------- |
+| Sample catalogue       | Working                                                                                                  |
+| Amazon Creators API    | Stub, disabled until keys exist. `AMAZON_ASSOCIATE_TAG` already tags outbound amazon.in links            |
+| Flipkart Affiliate API | Implemented against the documented response shape; verify field names once your account is approved      |
+| Affiliate feeds        | Stub (choose a network first)                                                                            |
+| Cuelinks links         | Uses the Link Kit redirect format; confirm it in your Cuelinks dashboard. The API-based links are a TODO |
+
+## Ambient music
+
+The mini player starts on the first click, keypress or search (browsers block autoplay with sound),
+remembers on/off and volume, and never auto-plays for someone who muted it.
+
+Tracks come from `public/audio/tracks.json` (`[{ title, artist, src, license }]`). It ships empty, so the
+player generates a gentle lo-fi loop with Tone.js instead (Fmaj7 → Em7 → Dm7 → Cmaj7 at 72 BPM, soft
+electric piano, vinyl crackle, master ≈ 0.25).
+
+**Only add royalty-free or properly licensed tracks**, and record the licence in the manifest. See
+[`public/audio/README.md`](public/audio/README.md).
+
+## Location and privacy
+
+The “Deliver to” chip is opt-in. Geolocation is requested only when someone taps “Use my location”,
+never on page load. Coordinates are rounded to about 100 m and sent once to `/api/pincode`, which asks
+OpenStreetMap Nominatim for the pincode. Only the pincode is kept, in localStorage. Nominatim’s usage
+policy allows light use only; switch to a commercial geocoder before real traffic.
+
+Search history, clicks, music settings and pincode live only in the visitor’s localStorage. See `/privacy`.
+
+## Deploy to Vercel
+
+1. Push this repository to GitHub, GitLab or Bitbucket.
+2. In Vercel: **Add New… → Project**, import the repo. Vercel detects Next.js and pnpm (from
+   `packageManager` in `package.json`). No build settings need changing.
+3. Under **Settings → Environment Variables**, add at least `NEXT_PUBLIC_SITE_URL` (your production URL)
+   and any provider/affiliate keys you have.
+4. Deploy. Later pushes to the default branch deploy automatically; pull requests get preview URLs.
+
+Or from the CLI:
+
+```bash
+pnpm dlx vercel@latest          # first run links the project and makes a preview deploy
+pnpm dlx vercel@latest --prod   # production deploy
+```
+
+Notes for serverless hosting:
+
+- The search cache, product store and rate limiter live in memory per instance. That’s fine to start
+  with; move them to Redis or Vercel KV when traffic grows.
+- `/go` links carry the destination as an allowlisted `u` parameter, so clicks work even when a different
+  instance served the search.
+- Before applying to affiliate networks, make sure `/about`, `/privacy` and the footer disclosure are
+  live on your production domain, and set `NEXT_PUBLIC_CONTACT_EMAIL`.

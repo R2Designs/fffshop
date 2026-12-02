@@ -5,13 +5,28 @@ import type { Product } from "./types";
 export function normalize(s: string): string {
   return s
     .normalize("NFKD")
-    .replace(/[̀-ͯ]/g, "")
+    .replace(/\p{M}/gu, "")
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, " ")
     .trim();
 }
 
-const STOPWORDS = new Set(["a", "an", "the", "for", "with", "and", "of", "in", "to", "that", "feels", "like", "my", "some"]);
+const STOPWORDS = new Set([
+  "a",
+  "an",
+  "the",
+  "for",
+  "with",
+  "and",
+  "of",
+  "in",
+  "to",
+  "that",
+  "feels",
+  "like",
+  "my",
+  "some",
+]);
 
 export function tokens(s: string): string[] {
   return normalize(s)
@@ -28,7 +43,15 @@ export const SYNONYMS: Record<Category, string[]> = {
   headphones: ["headphones", "headphone", "earphones", "headset", "earbuds", "airpods", "noise cancelling"],
   "linen-shirt": ["linen shirt", "linen", "shirt", "overshirt"],
   handbag: ["handbag", "bag", "purse", "tote", "sling bag", "crossbody", "satchel"],
-  "coffee-maker": ["coffee maker", "coffee machine", "espresso", "french press", "coffee", "pour over", "moka pot"],
+  "coffee-maker": [
+    "coffee maker",
+    "coffee machine",
+    "espresso",
+    "french press",
+    "coffee",
+    "pour over",
+    "moka pot",
+  ],
 };
 
 /** Optimal-string-alignment distance (Levenshtein + adjacent transpositions). */

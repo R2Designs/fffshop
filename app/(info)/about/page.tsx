@@ -9,7 +9,9 @@ export const metadata: Metadata = {
 export default function AboutPage() {
   return (
     <>
-      <p lang="fr" className="!mt-0 font-serif text-xl italic text-muted-ink">À propos</p>
+      <p lang="fr" className="text-muted-ink !mt-0 font-serif text-xl italic">
+        À propos
+      </p>
       <h1>About Vista</h1>
       <p>
         Vista is like a search engine, but only for things you can buy. Type what you’re looking for (a

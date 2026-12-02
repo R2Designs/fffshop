@@ -34,7 +34,7 @@ export function ModeTabs({ mode, onChange }: { mode: Mode; onChange: (m: Mode) =
     <div
       role="tablist"
       aria-label="Shopping mode"
-      className="relative inline-flex shrink-0 rounded-full border border-lavande bg-white/55 p-1 backdrop-blur-md"
+      className="border-lavande relative inline-flex shrink-0 rounded-full border bg-white/55 p-1 backdrop-blur-md"
     >
       {TABS.map((t, i) => {
         const active = t.id === mode;
@@ -51,15 +51,15 @@ export function ModeTabs({ mode, onChange }: { mode: Mode; onChange: (m: Mode) =
             tabIndex={active ? 0 : -1}
             onClick={() => onChange(t.id)}
             onKeyDown={(e) => onKeyDown(e, i)}
-            className={`relative whitespace-nowrap rounded-full px-3 py-1.5 text-[13px] transition-colors sm:px-4 sm:text-sm ${
-              active ? "font-semibold text-ink" : "text-muted-ink hover:text-ink"
+            className={`relative rounded-full px-3 py-1.5 text-[13px] whitespace-nowrap transition-colors sm:px-4 sm:text-sm ${
+              active ? "text-ink font-semibold" : "text-muted-ink hover:text-ink"
             }`}
           >
             {active && (
               <motion.span
                 layoutId="mode-pill"
                 aria-hidden
-                className="vista-awning absolute inset-0 rounded-full border border-rose/60 shadow-[0_4px_14px_-6px_rgba(232,169,169,0.8)]"
+                className="vista-awning border-rose/60 absolute inset-0 rounded-full border shadow-[0_4px_14px_-6px_rgba(232,169,169,0.8)]"
                 transition={{ type: "spring", stiffness: 380, damping: 32 }}
               />
             )}

@@ -10,11 +10,11 @@ const contactEmail = process.env.NEXT_PUBLIC_CONTACT_EMAIL;
 export default function PrivacyPage() {
   return (
     <>
-      <p lang="fr" className="!mt-0 font-serif text-xl italic text-muted-ink">Confidentialité</p>
-      <h1>Privacy</h1>
-      <p>
-        The short version: Vista has no accounts, and the little it remembers stays in your own browser.
+      <p lang="fr" className="text-muted-ink !mt-0 font-serif text-xl italic">
+        Confidentialité
       </p>
+      <h1>Privacy</h1>
+      <p>The short version: Vista has no accounts, and the little it remembers stays in your own browser.</p>
 
       <h2>What we keep on your device</h2>
       <p>Vista uses your browser’s localStorage (not cookies) to remember:</p>
@@ -40,11 +40,11 @@ export default function PrivacyPage() {
 
       <h2>Location (optional)</h2>
       <p>
-        Vista never asks for your location on its own. If you tap <em>Use my location</em> in the “Deliver
-        to” chip, your browser asks for permission. If you allow it, we send your approximate coordinates
-        (rounded to about 100 metres) once to our server, which looks up the pincode with OpenStreetMap’s
-        Nominatim service. We keep only the pincode, on your device. The coordinates are not stored or
-        logged. You can also type a pincode instead, or remove it any time.
+        Vista never asks for your location on its own. If you tap <em>Use my location</em> in the “Deliver to”
+        chip, your browser asks for permission. If you allow it, we send your approximate coordinates (rounded
+        to about 100 metres) once to our server, which looks up the pincode with OpenStreetMap’s Nominatim
+        service. We keep only the pincode, on your device. The coordinates are not stored or logged. You can
+        also type a pincode instead, or remove it any time.
       </p>
       <p>
         Your pincode is sent with searches so that stores can, in future, show what delivers to you. Today it
@@ -54,8 +54,8 @@ export default function PrivacyPage() {
       <h2>When you click a product</h2>
       <p>
         Clicks go through a short Vista link (<code>/go/…</code>) that records an anonymous count (which
-        product and store, not who you are), then sends you to the store. That link may add an affiliate
-        tag so the store knows Vista referred you. From then on, the store’s own privacy policy applies.
+        product and store, not who you are), then sends you to the store. That link may add an affiliate tag
+        so the store knows Vista referred you. From then on, the store’s own privacy policy applies.
       </p>
 
       <h2>Server logs</h2>
@@ -74,7 +74,7 @@ export default function PrivacyPage() {
           <>Questions about privacy? Contact details will be published here before launch.</>
         )}
       </p>
-      <p className="text-sm text-muted-ink">Last updated: 2 December 2026.</p>
+      <p className="text-muted-ink text-sm">Last updated: 2 December 2026.</p>
     </>
   );
 }

@@ -50,7 +50,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="relative isolate flex min-h-full flex-col">
         <a
           href="#main"
-          className="sr-only z-[70] rounded-full bg-ink px-4 py-2 text-creme focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
+          className="bg-ink text-creme sr-only z-[70] rounded-full px-4 py-2 focus:not-sr-only focus:fixed focus:top-4 focus:left-4"
         >
           Skip to content
         </a>

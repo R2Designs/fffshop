@@ -103,7 +103,8 @@ export function MusicPlayer() {
     const w = window as Window & { requestIdleCallback?: (cb: () => void) => number };
     const id = w.requestIdleCallback ? w.requestIdleCallback(() => void import("tone")) : undefined;
     return () => {
-      if (id !== undefined) (window as Window & { cancelIdleCallback?: (n: number) => void }).cancelIdleCallback?.(id);
+      if (id !== undefined)
+        (window as Window & { cancelIdleCallback?: (n: number) => void }).cancelIdleCallback?.(id);
     };
   }, [hydrated, prefs.on]);
 
@@ -138,7 +139,7 @@ export function MusicPlayer() {
   return (
     <div
       data-music-player
-      className="fixed bottom-4 right-4 z-50 flex flex-col items-end gap-2 sm:bottom-5 sm:right-5"
+      className="fixed right-4 bottom-4 z-50 flex flex-col items-end gap-2 sm:right-5 sm:bottom-5"
       onMouseEnter={() => setExpanded(true)}
       onMouseLeave={() => setExpanded(false)}
       onFocus={() => setExpanded(true)}
@@ -154,7 +155,7 @@ export function MusicPlayer() {
             initial={{ opacity: 0, y: 6 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 6 }}
-            className="rounded-full bg-white/70 px-3 py-1 text-xs text-muted-ink shadow-sm backdrop-blur-md"
+            className="text-muted-ink rounded-full bg-white/70 px-3 py-1 text-xs shadow-sm backdrop-blur-md"
           >
             ♪ Tap for ambience
           </motion.button>
@@ -163,7 +164,7 @@ export function MusicPlayer() {
 
       <motion.div
         layout
-        className="flex items-center gap-2 rounded-full border border-white/70 bg-white/60 py-1.5 pl-1.5 pr-2 shadow-[0_12px_36px_-14px_rgba(46,42,51,0.35)] backdrop-blur-xl"
+        className="flex items-center gap-2 rounded-full border border-white/70 bg-white/60 py-1.5 pr-2 pl-1.5 shadow-[0_12px_36px_-14px_rgba(46,42,51,0.35)] backdrop-blur-xl"
         transition={{ type: "spring", stiffness: 400, damping: 34 }}
         animate={{ scale: expanded ? 1.03 : 1 }}
       >
@@ -187,7 +188,7 @@ export function MusicPlayer() {
             <path d="M18 11.5a6.5 6.5 0 0 1 6.5 6.5" stroke="#F6D6D6" strokeWidth="1.2" fill="none" />
             <circle cx="18" cy="18" r="1.2" fill="#2E2A33" />
           </svg>
-          <span className="relative grid h-5 w-5 place-items-center rounded-full bg-white/85 text-ink">
+          <span className="text-ink relative grid h-5 w-5 place-items-center rounded-full bg-white/85">
             {playing ? (
               <svg aria-hidden viewBox="0 0 12 12" className="h-2.5 w-2.5" fill="currentColor">
                 <rect x="2" y="1.5" width="2.6" height="9" rx="0.8" />
@@ -202,8 +203,10 @@ export function MusicPlayer() {
         </button>
 
         <div className="hidden min-w-0 flex-col sm:flex">
-          <span className="max-w-[9.5rem] truncate text-xs font-medium text-ink">{title}</span>
-          <span className="text-[10px] text-muted-ink">{playing ? (prefs.muted ? "Muted" : "Now playing") : "Paused"}</span>
+          <span className="text-ink max-w-[9.5rem] truncate text-xs font-medium">{title}</span>
+          <span className="text-muted-ink text-[10px]">
+            {playing ? (prefs.muted ? "Muted" : "Now playing") : "Paused"}
+          </span>
         </div>
 
         <AnimatePresence initial={false}>
@@ -233,11 +236,24 @@ export function MusicPlayer() {
           onClick={toggleMute}
           aria-label={prefs.muted ? "Unmute" : "Mute"}
           aria-pressed={prefs.muted}
-          className="grid h-8 w-8 place-items-center rounded-full text-ink/80 hover:bg-white/70"
+          className="text-ink/80 grid h-8 w-8 place-items-center rounded-full hover:bg-white/70"
         >
-          <svg aria-hidden viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round">
+          <svg
+            aria-hidden
+            viewBox="0 0 24 24"
+            className="h-4 w-4"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth={1.7}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
             <path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" />
-            {prefs.muted ? <path d="M16 9.5l5 5M21 9.5l-5 5" /> : <path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" />}
+            {prefs.muted ? (
+              <path d="M16 9.5l5 5M21 9.5l-5 5" />
+            ) : (
+              <path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" />
+            )}
           </svg>
         </button>
       </motion.div>

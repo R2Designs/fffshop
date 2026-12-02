@@ -166,11 +166,18 @@ class LofiEngine implements MusicEngine {
     bass.volume.value = -15;
 
     // Brushed hats + a very soft kick for a slow lo-fi pulse.
-    const hat = new Tone.NoiseSynth({ noise: { type: "white" }, envelope: { attack: 0.002, decay: 0.06, sustain: 0 } });
+    const hat = new Tone.NoiseSynth({
+      noise: { type: "white" },
+      envelope: { attack: 0.002, decay: 0.06, sustain: 0 },
+    });
     const hatFilter = new Tone.Filter(7000, "highpass").connect(master);
     hat.connect(hatFilter);
     hat.volume.value = -34;
-    const kick = new Tone.MembraneSynth({ pitchDecay: 0.04, octaves: 4, envelope: { attack: 0.001, decay: 0.35, sustain: 0 } }).connect(lowpass);
+    const kick = new Tone.MembraneSynth({
+      pitchDecay: 0.04,
+      octaves: 4,
+      envelope: { attack: 0.001, decay: 0.35, sustain: 0 },
+    }).connect(lowpass);
     kick.volume.value = -22;
 
     // Vinyl crackle: quiet filtered noise bed plus random pops.
@@ -178,7 +185,10 @@ class LofiEngine implements MusicEngine {
     const crackleFilter = new Tone.Filter({ frequency: 2600, type: "bandpass", Q: 0.6 });
     const crackleGain = new Tone.Gain(0.045).connect(master);
     crackleBed.chain(crackleFilter, crackleGain);
-    const pop = new Tone.NoiseSynth({ noise: { type: "brown" }, envelope: { attack: 0.001, decay: 0.012, sustain: 0 } }).connect(crackleGain);
+    const pop = new Tone.NoiseSynth({
+      noise: { type: "brown" },
+      envelope: { attack: 0.001, decay: 0.012, sustain: 0 },
+    }).connect(crackleGain);
     pop.volume.value = -6;
 
     const chords: [string, string[], string][] = [
@@ -187,17 +197,28 @@ class LofiEngine implements MusicEngine {
       ["2:0", ["D3", "F3", "A3", "C4"], "D2"], // Dm7
       ["3:0", ["C3", "E3", "G3", "B3"], "C2"], // Cmaj7
     ];
-    const part = new Tone.Part((time, [notes, root]: [string[], string]) => {
-      keys.triggerAttackRelease(notes, "1m", time, 0.55);
-      // A softer re-strike on the "and" of three for movement.
-      keys.triggerAttackRelease(notes.slice(1), "4n", time + Tone.Time("2n").toSeconds() + Tone.Time("8n").toSeconds(), 0.3);
-      bass.triggerAttackRelease(root, "2n", time, 0.7);
-      bass.triggerAttackRelease(root, "8n", time + Tone.Time("2n.").toSeconds(), 0.45);
-    }, chords.map(([t, n, r]) => [t, [n, r]] as [string, [string[], string]]));
+    const part = new Tone.Part(
+      (time, [notes, root]: [string[], string]) => {
+        keys.triggerAttackRelease(notes, "1m", time, 0.55);
+        // A softer re-strike on the "and" of three for movement.
+        keys.triggerAttackRelease(
+          notes.slice(1),
+          "4n",
+          time + Tone.Time("2n").toSeconds() + Tone.Time("8n").toSeconds(),
+          0.3,
+        );
+        bass.triggerAttackRelease(root, "2n", time, 0.7);
+        bass.triggerAttackRelease(root, "8n", time + Tone.Time("2n.").toSeconds(), 0.45);
+      },
+      chords.map(([t, n, r]) => [t, [n, r]] as [string, [string[], string]]),
+    );
     part.loop = true;
     part.loopEnd = "4m";
 
-    const hats = new Tone.Loop((time) => hat.triggerAttackRelease("16n", time, 0.4 + Math.random() * 0.3), "8n");
+    const hats = new Tone.Loop(
+      (time) => hat.triggerAttackRelease("16n", time, 0.4 + Math.random() * 0.3),
+      "8n",
+    );
     const kicks = new Tone.Loop((time) => kick.triggerAttackRelease("C1", "8n", time, 0.6), "2n");
     const pops = new Tone.Loop((time) => {
       if (Math.random() < 0.35) pop.triggerAttackRelease("64n", time + Math.random() * 0.2);
@@ -214,7 +235,24 @@ class LofiEngine implements MusicEngine {
     this.disposers.push(() => {
       transport.stop();
       transport.cancel();
-      [part, hats, kicks, pops, crackleBed, pop, keys, bass, hat, hatFilter, kick, crackleFilter, crackleGain, reverb, lowpass, master].forEach((n) => n.dispose());
+      [
+        part,
+        hats,
+        kicks,
+        pops,
+        crackleBed,
+        pop,
+        keys,
+        bass,
+        hat,
+        hatFilter,
+        kick,
+        crackleFilter,
+        crackleGain,
+        reverb,
+        lowpass,
+        master,
+      ].forEach((n) => n.dispose());
     });
   }
 

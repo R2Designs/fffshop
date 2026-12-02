@@ -53,7 +53,14 @@ export function Results({ q, mode }: { q: string; mode: Mode }) {
       .then(async (res) => {
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = (await res.json()) as SearchResponse;
-        setState({ key, status: "ok", sections: data.sections, total: data.total, hasMore: data.hasMore, page: 1 });
+        setState({
+          key,
+          status: "ok",
+          sections: data.sections,
+          total: data.total,
+          hasMore: data.hasMore,
+          page: 1,
+        });
       })
       .catch((err) => {
         if (ac.signal.aborted) return;
@@ -73,7 +80,12 @@ export function Results({ q, mode }: { q: string; mode: Mode }) {
       const data = (await res.json()) as SearchResponse;
       setState((s) =>
         s && s.status === "ok" && s.key === key
-          ? { ...s, sections: mergeSections(s.sections, data.sections), hasMore: data.hasMore, page: data.page }
+          ? {
+              ...s,
+              sections: mergeSections(s.sections, data.sections),
+              hasMore: data.hasMore,
+              page: data.page,
+            }
           : s,
       );
     } catch (err) {
@@ -125,7 +137,7 @@ export function Results({ q, mode }: { q: string; mode: Mode }) {
               <div key={s.id}>
                 <div className="mb-5 flex items-baseline justify-between gap-4">
                   <h2 className="font-serif text-3xl font-medium italic sm:text-4xl">{s.title}</h2>
-                  <span className="hidden text-sm text-muted-ink sm:inline">{s.products.length} shown</span>
+                  <span className="text-muted-ink hidden text-sm sm:inline">{s.products.length} shown</span>
                 </div>
                 <ProductGrid
                   products={s.products}
@@ -143,7 +155,7 @@ export function Results({ q, mode }: { q: string; mode: Mode }) {
                   type="button"
                   onClick={showMore}
                   disabled={loadingMore}
-                  className="rounded-full border border-lavande bg-white/60 px-6 py-2.5 text-sm font-medium backdrop-blur-md transition hover:-translate-y-0.5 hover:bg-white disabled:opacity-60"
+                  className="border-lavande rounded-full border bg-white/60 px-6 py-2.5 text-sm font-medium backdrop-blur-md transition hover:-translate-y-0.5 hover:bg-white disabled:opacity-60"
                 >
                   {loadingMore ? "Bringing more…" : "Show more"}
                 </button>

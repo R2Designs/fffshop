@@ -81,7 +81,9 @@ export async function GET(req: NextRequest) {
 
   if (!products) {
     const providers = enabledProviders();
-    const settled = await Promise.allSettled(providers.map((p) => runProvider(p, query, pincode, req.signal)));
+    const settled = await Promise.allSettled(
+      providers.map((p) => runProvider(p, query, pincode, req.signal)),
+    );
     const merged: Product[] = [];
     settled.forEach((r, i) => {
       if (r.status === "fulfilled") merged.push(...r.value);

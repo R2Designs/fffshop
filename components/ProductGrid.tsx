@@ -40,4 +40,3 @@ export function ProductGrid({ products, query, hero, markLowest, hasPincode }: P
     </ul>
   );
 }
-

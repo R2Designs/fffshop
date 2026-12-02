@@ -45,7 +45,14 @@ const SEED: Record<Category, Row[]> = {
     ["Converse Chuck 70 Hi, Parchment", "Converse", 6999, 0, "nykaa-fashion", 0.55],
   ],
   perfume: [
-    ["Maison Francis Kurkdjian Baccarat Rouge 540 EDP 70ml", "Maison Francis Kurkdjian", 32000, 0, "nykaa-luxe|tata-cliq-luxury", 0.97],
+    [
+      "Maison Francis Kurkdjian Baccarat Rouge 540 EDP 70ml",
+      "Maison Francis Kurkdjian",
+      32000,
+      0,
+      "nykaa-luxe|tata-cliq-luxury",
+      0.97,
+    ],
     ["Diptyque Eau Rose EDT 100ml", "Diptyque", 17500, 0, "nykaa-luxe", 0.93],
     ["Le Labo Santal 33 EDP 50ml", "Le Labo", 24500, 0, "tata-cliq-luxury", 0.92],
     ["Chanel Coco Mademoiselle EDP 50ml", "Chanel", 13990, 0, "nykaa-luxe", 0.85],
@@ -97,7 +104,14 @@ const SEED: Record<Category, Row[]> = {
   ],
   "linen-shirt": [
     ["Loro Piana André Linen Shirt", "Loro Piana", 98000, 0, "tata-cliq-luxury", 0.98],
-    ["Polo Ralph Lauren Classic Fit Linen Shirt", "Polo Ralph Lauren", 14999, 0, "ajio-luxe|tata-cliq-luxury", 0.8],
+    [
+      "Polo Ralph Lauren Classic Fit Linen Shirt",
+      "Polo Ralph Lauren",
+      14999,
+      0,
+      "ajio-luxe|tata-cliq-luxury",
+      0.8,
+    ],
     ["Massimo Dutti 100% Linen Shirt", "Massimo Dutti", 4950, 0, "tata-cliq-luxury", 0.7],
     ["Andamen Pure Linen Shirt, Powder Blue", "Andamen", 3950, 0, "tata-cliq-luxury", 0.75],
     ["Fabindia Linen Kurta Shirt", "Fabindia", 2490, 0, "myntra", 0.5],
@@ -158,7 +172,7 @@ export function hash(s: string): number {
 export function slugify(s: string): string {
   return s
     .normalize("NFKD")
-    .replace(/[̀-ͯ]/g, "")
+    .replace(/\p{M}/gu, "")
     .toLowerCase()
     .replace(/&/g, "and")
     .replace(/[^a-z0-9]+/g, "-")

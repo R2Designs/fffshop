@@ -73,20 +73,12 @@ export function LogoMark({ className, title }: { className?: string; title?: str
 /** "Vista" wordmark in italic Cormorant Garamond with widened tracking. */
 export function Wordmark({ className = "" }: { className?: string }) {
   return (
-    <span className={`font-serif font-semibold italic tracking-[0.06em] text-ink ${className}`}>
-      Vista
-    </span>
+    <span className={`text-ink font-serif font-semibold tracking-[0.06em] italic ${className}`}>Vista</span>
   );
 }
 
 /** Mark + wordmark lockup. */
-export function Logo({
-  size = "md",
-  className = "",
-}: {
-  size?: "sm" | "md" | "lg";
-  className?: string;
-}) {
+export function Logo({ size = "md", className = "" }: { size?: "sm" | "md" | "lg"; className?: string }) {
   const mark = { sm: "h-8 w-6", md: "h-12 w-9", lg: "h-20 w-[3.75rem]" }[size];
   const word = { sm: "text-2xl", md: "text-4xl", lg: "text-6xl" }[size];
   return (

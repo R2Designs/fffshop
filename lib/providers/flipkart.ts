@@ -50,7 +50,9 @@ export async function getCategoryFeeds(signal: AbortSignal): Promise<Record<stri
   if (cached) return cached;
   const { id } = creds();
   const data = (await fkFetch(`${API}/api/${id}.json`, signal)) as {
-    apiGroups?: { affiliate?: { apiListings?: Record<string, { availableVariants?: Record<string, { get?: string }> }> } };
+    apiGroups?: {
+      affiliate?: { apiListings?: Record<string, { availableVariants?: Record<string, { get?: string }> }> };
+    };
   };
   const listings = data.apiGroups?.affiliate?.apiListings ?? {};
   const feeds: Record<string, string> = {};

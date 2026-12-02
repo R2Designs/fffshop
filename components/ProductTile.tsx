@@ -41,16 +41,16 @@ type Props = {
 export function ProductTile({ product: p, index, size, shape, query, nearYou, lowest, priority }: Props) {
   const retailer = getRetailer(p.retailerId);
   const store = retailer?.name ?? "the store";
-  const label = `${p.title}, ${formatINR(p.price)}${
+  // Spoken after the image's alt text (the title), forming the link's accessible name.
+  const details = `, ${formatINR(p.price)}${
     p.mrp && p.mrp > p.price ? ` (MRP ${formatINR(p.mrp)})` : ""
-  } at ${store}${lowest ? ", lowest price" : ""}. Opens in a new tab.`;
+  } at ${store}${lowest ? ", lowest price" : ""}${nearYou ? ", delivers near you" : ""}. Opens in a new tab.`;
 
   return (
     <motion.a
       href={goHref(p)}
       target="_blank"
       rel="noopener noreferrer sponsored"
-      aria-label={label}
       onClick={() =>
         recordClick({ productId: p.id, retailerId: p.retailerId, tier: p.tier, price: p.price, query })
       }
@@ -62,7 +62,7 @@ export function ProductTile({ product: p, index, size, shape, query, nearYou, lo
       whileHover={{ y: -4, transition: { duration: 0.4, ease: EASE } }}
     >
       <div
-        className={`relative min-h-0 flex-1 overflow-hidden bg-gradient-to-br from-blush/70 via-creme to-lavande/70 shadow-[0_10px_30px_-18px_rgba(46,42,51,0.35)] transition-shadow duration-[400ms] group-hover:shadow-[0_24px_48px_-20px_rgba(46,42,51,0.4)] ${SHAPE_CLASS[shape]}`}
+        className={`from-blush/70 via-creme to-lavande/70 relative min-h-0 flex-1 overflow-hidden bg-gradient-to-br shadow-[0_10px_30px_-18px_rgba(46,42,51,0.35)] transition-shadow duration-[400ms] group-hover:shadow-[0_24px_48px_-20px_rgba(46,42,51,0.4)] ${SHAPE_CLASS[shape]}`}
       >
         {p.imageUrl ? (
           <Image
@@ -73,27 +73,35 @@ export function ProductTile({ product: p, index, size, shape, query, nearYou, lo
             priority={priority}
             className="object-cover transition-transform duration-[400ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.04]"
           />
-        ) : null}
+        ) : (
+          <span className="sr-only">{p.title}</span>
+        )}
 
-        {/* Badges */}
+        {/* Badges and price are spoken via the link's aria-label, so hide the duplicates. */}
         <div
+          aria-hidden
           className={`absolute flex flex-col items-start gap-1 ${
-            shape === "round" ? "left-3 top-3" : shape === "pill" ? "left-1/2 top-8 -translate-x-1/2 items-center" : "left-1/2 top-[22%] -translate-x-1/2 items-center"
+            shape === "round"
+              ? "top-3 left-3"
+              : shape === "pill"
+                ? "top-8 left-1/2 -translate-x-1/2 items-center"
+                : "top-[22%] left-1/2 -translate-x-1/2 items-center"
           }`}
         >
           {lowest && (
-            <span className="rounded-full bg-beurre px-2.5 py-0.5 text-[11px] font-semibold text-ink shadow-sm">
+            <span className="bg-beurre text-ink rounded-full px-2.5 py-0.5 text-[11px] font-semibold shadow-sm">
               Lowest price
             </span>
           )}
           {nearYou && (
-            <span className="rounded-full bg-pistache/90 px-2.5 py-0.5 text-[11px] font-medium text-ink shadow-sm">
+            <span className="bg-pistache/90 text-ink rounded-full px-2.5 py-0.5 text-[11px] font-medium shadow-sm">
               Near you
             </span>
           )}
         </div>
 
         <PriceTag
+          aria-hidden
           price={p.price}
           mrp={p.mrp}
           className={`absolute ${shape === "pill" ? "bottom-8 left-1/2 -translate-x-1/2" : "bottom-3 left-3"}`}
@@ -102,13 +110,28 @@ export function ProductTile({ product: p, index, size, shape, query, nearYou, lo
         {/* Retailer tooltip: hover/focus only, hidden from AT (it's in the aria-label). */}
         <span
           aria-hidden
-          className="pointer-events-none absolute right-3 top-3 translate-y-1 rounded-full bg-ink/85 px-2 py-0.5 text-[10px] text-creme opacity-0 transition duration-300 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100"
-          style={shape === "round" ? undefined : { top: "auto", bottom: shape === "pill" ? "4.5rem" : "3.25rem", right: "50%", transform: "translateX(50%)" }}
+          className="bg-ink/85 text-creme pointer-events-none absolute top-3 right-3 translate-y-1 rounded-full px-2 py-0.5 text-[10px] opacity-0 transition duration-300 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100"
+          style={
+            shape === "round"
+              ? undefined
+              : {
+                  top: "auto",
+                  bottom: shape === "pill" ? "4.5rem" : "3.25rem",
+                  right: "50%",
+                  transform: "translateX(50%)",
+                }
+          }
         >
           {store}
         </span>
       </div>
-      <p className="mt-2 truncate px-1 font-serif text-[15px] leading-tight text-ink sm:text-base">{p.title}</p>
+      <span className="sr-only">{details}</span>
+      <p
+        aria-hidden
+        className="text-ink mt-2 truncate px-1 font-serif text-[15px] leading-tight sm:text-base"
+      >
+        {p.title}
+      </p>
     </motion.a>
   );
 }

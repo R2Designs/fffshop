@@ -141,13 +141,13 @@ export function SearchBar({ variant, defaultValue = "", onSubmit }: Props) {
     >
       <div
         className={`relative flex items-center rounded-full bg-white/60 backdrop-blur-xl ${
-          hero ? "h-[68px] pl-6 pr-2" : "h-12 pl-4 pr-1.5 sm:h-14"
+          hero ? "h-[68px] pr-2 pl-6" : "h-12 pr-1.5 pl-4 sm:h-14"
         }`}
       >
         <svg
           aria-hidden
           viewBox="0 0 24 24"
-          className={`shrink-0 text-muted-ink ${hero ? "h-6 w-6" : "h-5 w-5"}`}
+          className={`text-muted-ink shrink-0 ${hero ? "h-6 w-6" : "h-5 w-5"}`}
           fill="none"
           stroke="currentColor"
           strokeWidth={1.7}
@@ -178,7 +178,7 @@ export function SearchBar({ variant, defaultValue = "", onSubmit }: Props) {
             autoComplete="off"
             enterKeyHint="search"
             spellCheck={false}
-            className={`w-full bg-transparent text-ink outline-none [&::-webkit-search-cancel-button]:hidden ${
+            className={`text-ink w-full bg-transparent outline-none [&::-webkit-search-cancel-button]:hidden ${
               hero ? "text-lg sm:text-xl" : "text-base"
             }`}
             style={{ boxShadow: "none", outline: "none" }}
@@ -186,12 +186,12 @@ export function SearchBar({ variant, defaultValue = "", onSubmit }: Props) {
           {value === "" && (
             <span
               aria-hidden
-              className={`pointer-events-none absolute inset-y-0 left-0 flex items-center truncate text-muted-ink ${
+              className={`text-muted-ink pointer-events-none absolute inset-y-0 left-0 flex items-center truncate ${
                 hero ? "text-lg sm:text-xl" : "text-base"
               }`}
             >
               {placeholder}
-              <span className="ml-px inline-block h-[1.1em] w-px animate-pulse bg-muted" />
+              <span className="bg-muted ml-px inline-block h-[1.1em] w-px animate-pulse" />
             </span>
           )}
         </div>
@@ -203,7 +203,7 @@ export function SearchBar({ variant, defaultValue = "", onSubmit }: Props) {
               setValue("");
               inputRef.current?.focus();
             }}
-            className="mr-1 rounded-full p-2 text-muted-ink hover:text-ink"
+            className="text-muted-ink hover:text-ink mr-1 rounded-full p-2"
             aria-label="Clear search"
           >
             <svg aria-hidden viewBox="0 0 24 24" className="h-4 w-4" stroke="currentColor" strokeWidth={1.8}>
@@ -217,7 +217,7 @@ export function SearchBar({ variant, defaultValue = "", onSubmit }: Props) {
           aria-label="Search"
           whileHover={{ scale: 1.06 }}
           whileTap={{ scale: 0.94 }}
-          className={`grid shrink-0 place-items-center rounded-full bg-rose text-ink shadow-[0_6px_18px_-6px_rgba(232,169,169,0.9)] ${
+          className={`bg-rose text-ink grid shrink-0 place-items-center rounded-full shadow-[0_6px_18px_-6px_rgba(232,169,169,0.9)] ${
             hero ? "h-[52px] w-[52px]" : "h-9 w-9 sm:h-10 sm:w-10"
           }`}
         >

@@ -12,9 +12,9 @@ import type { ReactNode } from "react";
 export function Blobs() {
   return (
     <div aria-hidden className="pointer-events-none fixed inset-0 -z-20 overflow-hidden">
-      <div className="vista-blob vista-blob-a left-[-10vw] top-[-12vh] h-[55vh] w-[55vw] bg-blush" />
-      <div className="vista-blob vista-blob-b right-[-12vw] top-[10vh] h-[50vh] w-[50vw] bg-lavande" />
-      <div className="vista-blob vista-blob-c bottom-[-15vh] left-[20vw] h-[50vh] w-[60vw] bg-bleu-poudre" />
+      <div className="vista-blob vista-blob-a bg-blush top-[-12vh] left-[-10vw] h-[55vh] w-[55vw]" />
+      <div className="vista-blob vista-blob-b bg-lavande top-[10vh] right-[-12vw] h-[50vh] w-[50vw]" />
+      <div className="vista-blob vista-blob-c bg-bleu-poudre bottom-[-15vh] left-[20vw] h-[50vh] w-[60vw]" />
     </div>
   );
 }
@@ -143,7 +143,7 @@ export function Rooftops({ className = "" }: { className?: string }) {
       aria-hidden
       viewBox="0 0 1440 320"
       preserveAspectRatio="xMidYMax slice"
-      className={`pointer-events-none w-full text-ink ${className}`}
+      className={`text-ink pointer-events-none w-full ${className}`}
       fill="none"
       stroke="currentColor"
       strokeWidth={1.3}
@@ -155,7 +155,10 @@ export function Rooftops({ className = "" }: { className?: string }) {
         <path d="M1098 318 C1110 250 1122 170 1128 70 M1158 318 C1146 250 1134 170 1128 70 M1128 70 V44" />
         <path d="M1104 270 H1152 M1114 200 H1142 M1121 140 H1135" />
         <path d="M1108 318 Q1128 284 1148 318" />
-        <path d="M1104 270 L1142 200 M1152 270 L1114 200 M1114 200 L1135 140 M1142 200 L1121 140" strokeWidth={0.6} />
+        <path
+          d="M1104 270 L1142 200 M1152 270 L1114 200 M1114 200 L1135 140 M1142 200 L1121 140"
+          strokeWidth={0.6}
+        />
       </g>
       {buildings.map((b) => (
         <BuildingLines key={b.x} b={b} />

@@ -74,14 +74,22 @@ export function PincodeChip() {
           setPincode(data.pincode);
           close();
         } catch (err) {
-          setError(err instanceof Error && err.message !== "lookup failed" ? err.message : "Couldn't find a pincode here. Type it instead?");
+          setError(
+            err instanceof Error && err.message !== "lookup failed"
+              ? err.message
+              : "Couldn't find a pincode here. Type it instead?",
+          );
         } finally {
           setLocating(false);
         }
       },
       (err) => {
         setLocating(false);
-        setError(err.code === err.PERMISSION_DENIED ? "Location permission was declined. Type your pincode instead." : "Couldn't get your location. Type your pincode instead.");
+        setError(
+          err.code === err.PERMISSION_DENIED
+            ? "Location permission was declined. Type your pincode instead."
+            : "Couldn't get your location. Type your pincode instead.",
+        );
       },
       { enableHighAccuracy: false, timeout: 10000, maximumAge: 10 * 60 * 1000 },
     );
@@ -95,15 +103,29 @@ export function PincodeChip() {
         onClick={toggle}
         aria-expanded={open}
         aria-controls={panelId}
-        className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-lavande bg-white/55 px-3 py-1.5 text-[13px] text-ink sm:text-sm backdrop-blur-md transition-colors hover:bg-white/80"
+        className="border-lavande text-ink inline-flex items-center gap-1.5 rounded-full border bg-white/55 px-3 py-1.5 text-[13px] whitespace-nowrap backdrop-blur-md transition-colors hover:bg-white/80 sm:text-sm"
       >
-        <svg aria-hidden viewBox="0 0 24 24" className="h-4 w-4 text-muted-ink" fill="none" stroke="currentColor" strokeWidth={1.7}>
+        <svg
+          aria-hidden
+          viewBox="0 0 24 24"
+          className="text-muted-ink h-4 w-4"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth={1.7}
+        >
           <path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0C18.5 15.4 12 21 12 21z" />
           <circle cx="12" cy="10" r="2.3" />
         </svg>
-        <span className="hidden text-muted-ink sm:inline">Deliver to:</span>
+        <span className="text-muted-ink hidden sm:inline">Deliver to:</span>
         <span className="sr-only sm:hidden">Deliver to:</span>
-        <span className="font-medium">{pincode ?? (<><span className="sm:hidden">Pincode</span><span className="hidden sm:inline">Add pincode</span></>)}</span>
+        <span className="font-medium">
+          {pincode ?? (
+            <>
+              <span className="sm:hidden">Pincode</span>
+              <span className="hidden sm:inline">Add pincode</span>
+            </>
+          )}
+        </span>
       </button>
 
       <AnimatePresence>
@@ -123,7 +145,7 @@ export function PincodeChip() {
                 close();
               }
             }}
-            className="absolute right-0 z-50 mt-2 w-[min(18rem,calc(100vw-2rem))] rounded-3xl border border-lavande bg-creme/95 p-4 shadow-[0_24px_60px_-24px_rgba(46,42,51,0.45)] backdrop-blur-xl"
+            className="border-lavande bg-creme/95 absolute right-0 z-50 mt-2 w-[min(18rem,calc(100vw-2rem))] rounded-3xl border p-4 shadow-[0_24px_60px_-24px_rgba(46,42,51,0.45)] backdrop-blur-xl"
           >
             <form onSubmit={save} className="flex flex-col gap-3">
               <label htmlFor={`${panelId}-pin`} className="text-sm font-medium">
@@ -142,9 +164,12 @@ export function PincodeChip() {
                   placeholder="560001"
                   aria-invalid={Boolean(error)}
                   aria-describedby={error ? `${panelId}-err` : undefined}
-                  className="min-w-0 flex-1 rounded-full border border-lavande bg-white/80 px-4 py-2 tracking-widest placeholder:text-muted-ink/70"
+                  className="border-lavande placeholder:text-muted-ink/70 min-w-0 flex-1 rounded-full border bg-white/80 px-4 py-2 tracking-widest"
                 />
-                <button type="submit" className="rounded-full bg-rose px-4 py-2 text-sm font-semibold text-ink">
+                <button
+                  type="submit"
+                  className="bg-rose text-ink rounded-full px-4 py-2 text-sm font-semibold"
+                >
                   Save
                 </button>
               </div>
@@ -152,9 +177,16 @@ export function PincodeChip() {
                 type="button"
                 onClick={useMyLocation}
                 disabled={locating}
-                className="inline-flex items-center justify-center gap-2 rounded-full border border-lavande bg-white/60 px-4 py-2 text-sm hover:bg-white disabled:opacity-60"
+                className="border-lavande inline-flex items-center justify-center gap-2 rounded-full border bg-white/60 px-4 py-2 text-sm hover:bg-white disabled:opacity-60"
               >
-                <svg aria-hidden viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={1.7}>
+                <svg
+                  aria-hidden
+                  viewBox="0 0 24 24"
+                  className="h-4 w-4"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth={1.7}
+                >
                   <circle cx="12" cy="12" r="3.2" />
                   <path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3" />
                 </svg>
@@ -165,7 +197,7 @@ export function PincodeChip() {
                   {error}
                 </p>
               )}
-              <p className="text-xs text-muted-ink">
+              <p className="text-muted-ink text-xs">
                 Saved only on this device.{" "}
                 {pincode && (
                   <button
