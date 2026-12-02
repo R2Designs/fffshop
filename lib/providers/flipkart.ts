@@ -1,6 +1,6 @@
 import { LRUCache, singleton } from "../cache";
 import { createRateLimiter } from "../rateLimit";
-import type { Product, SearchOptions, SearchProvider } from "../types";
+import type { LookupOptions, Product, SearchOptions, SearchProvider } from "../types";
 
 /**
  * Flipkart Affiliate API.
@@ -79,6 +79,30 @@ type FkProduct = {
   };
 };
 
+const ID_PREFIX = "flipkart--";
+
+function toProduct(item: FkProduct): Product[] {
+  const b = item.productBaseInfoV1;
+  const price = b?.flipkartSpecialPrice?.amount ?? b?.flipkartSellingPrice?.amount;
+  if (!b?.productId || !b.title || !b.productUrl || !price) return [];
+  const images = b.imageUrls ?? {};
+  return [
+    {
+      id: `${ID_PREFIX}${b.productId}`,
+      title: b.title,
+      brand: b.productBrand || undefined,
+      price,
+      mrp: b.maximumRetailPrice?.amount,
+      currency: "INR",
+      imageUrl: images["400x400"] ?? images["200x200"] ?? Object.values(images)[0] ?? "",
+      productUrl: b.productUrl,
+      retailerId: "flipkart",
+      tier: "budget",
+      category: b.categoryPath,
+    },
+  ];
+}
+
 export const flipkartProvider: SearchProvider = {
   id: "flipkart",
   name: "Flipkart Affiliate API",
@@ -90,26 +114,29 @@ export const flipkartProvider: SearchProvider = {
   async search(q: string, { limit, signal }: SearchOptions): Promise<Product[]> {
     const url = `${API}/1.0/search.json?query=${encodeURIComponent(q)}&resultCount=${Math.min(limit, 10)}`;
     const data = (await fkFetch(url, signal)) as { products?: FkProduct[] };
-    return (data.products ?? []).flatMap((item): Product[] => {
-      const b = item.productBaseInfoV1;
-      const price = b?.flipkartSpecialPrice?.amount ?? b?.flipkartSellingPrice?.amount;
-      if (!b?.productId || !b.title || !b.productUrl || !price) return [];
-      const images = b.imageUrls ?? {};
-      return [
-        {
-          id: `flipkart--${b.productId}`,
-          title: b.title,
-          brand: b.productBrand || undefined,
-          price,
-          mrp: b.maximumRetailPrice?.amount,
-          currency: "INR",
-          imageUrl: images["400x400"] ?? images["200x200"] ?? Object.values(images)[0] ?? "",
-          productUrl: b.productUrl,
-          retailerId: "flipkart",
-          tier: "budget",
-          category: b.categoryPath,
-        },
-      ];
-    });
+    return (data.products ?? []).flatMap(toProduct);
+  },
+  /**
+   * Current price for saved Flipkart products, one Product API call per id
+   * (shares the 20 req/s limiter with search).
+   * TODO(flipkart): confirm the product.json path and response shape once approved.
+   */
+  async lookup(ids: string[], { signal }: LookupOptions): Promise<Product[]> {
+    const out: Product[] = [];
+    for (const id of ids) {
+      if (!id.startsWith(ID_PREFIX)) continue;
+      const pid = id.slice(ID_PREFIX.length);
+      try {
+        const data = (await fkFetch(
+          `${API}/1.0/product.json?id=${encodeURIComponent(pid)}`,
+          signal,
+        )) as FkProduct;
+        out.push(...toProduct(data));
+      } catch (err) {
+        if (signal.aborted) throw err;
+        // Delisted or temporarily failing: skip this id, keep checking the rest.
+      }
+    }
+    return out;
   },
 };
