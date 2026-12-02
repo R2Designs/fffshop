@@ -24,6 +24,8 @@ type Props = {
   nearYou: boolean;
   lowest: boolean;
   priority?: boolean;
+  /** Optional row under the card (e.g. a price-alert toggle on /saved). */
+  footer?: React.ReactNode;
 };
 
 /** Little burst of pastel dots when a product is saved. */
@@ -52,7 +54,7 @@ function HeartBurst() {
  * Listing card: square photo with a heart and badges, then name, store,
  * rating and price. The whole card is one link through /go.
  */
-export function ProductCard({ product: p, index, query, saved, nearYou, lowest, priority }: Props) {
+export function ProductCard({ product: p, index, query, saved, nearYou, lowest, priority, footer }: Props) {
   const retailer = getRetailer(p.retailerId);
   const store = retailer?.name ?? "the store";
   const [burst, setBurst] = useState(0);
@@ -164,7 +166,7 @@ export function ProductCard({ product: p, index, query, saved, nearYou, lowest, 
       <motion.button
         type="button"
         onClick={() => {
-          if (toggleSaved(p.id)) setBurst((n) => n + 1);
+          if (toggleSaved(p)) setBurst((n) => n + 1);
         }}
         whileTap={{ scale: 0.8 }}
         aria-pressed={saved}
@@ -187,6 +189,7 @@ export function ProductCard({ product: p, index, query, saved, nearYou, lowest, 
         </motion.svg>
         <AnimatePresence>{burst > 0 && saved && <HeartBurst key={burst} />}</AnimatePresence>
       </motion.button>
+      {footer ? <div className="mt-2 px-0.5">{footer}</div> : null}
     </motion.li>
   );
 }

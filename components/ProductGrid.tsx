@@ -17,6 +17,8 @@ type Props = {
   /** A pincode is set, so quick-commerce cards get "Near you". */
   hasPincode?: boolean;
   priorityFirst?: boolean;
+  /** Optional content under each card. */
+  renderFooter?: (p: Product) => React.ReactNode;
 };
 
 /**
@@ -29,6 +31,7 @@ export function ProductGrid({
   markLowest = false,
   hasPincode = false,
   priorityFirst,
+  renderFooter,
 }: Props) {
   const saved = useSaved();
   return (
@@ -44,6 +47,7 @@ export function ProductGrid({
             nearYou={hasPincode && Boolean(getRetailer(p.retailerId)?.quickCommerce)}
             lowest={markLowest && i === 0}
             priority={priorityFirst && i < 4}
+            footer={renderFooter?.(p)}
           />
         ))}
       </AnimatePresence>

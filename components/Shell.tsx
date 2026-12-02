@@ -18,6 +18,7 @@ import { CategoryBar } from "./CategoryBar";
 import { Logo } from "./Logo";
 import { PincodeChip } from "./PincodeChip";
 import { ProductGrid } from "./ProductGrid";
+import { SavedLink } from "./SavedLink";
 import { Results } from "./Results";
 import { SearchBar } from "./SearchBar";
 import { SkeletonGrid } from "./SkeletonGrid";
@@ -134,6 +135,7 @@ function Landing() {
           <Link href="/privacy" className="hover:bg-soft hidden rounded-full px-4 py-2.5 sm:block">
             Privacy
           </Link>
+          <SavedLink />
         </nav>
       </SiteHeader>
 
@@ -298,7 +300,7 @@ function ResultsView() {
         <div className="flex min-w-0 flex-1 justify-center">
           <SearchBar variant="header" defaultValue={q} onSubmit={newSearch} />
         </div>
-        <div className="hidden w-[104px] lg:block" aria-hidden />
+        <SavedLink className="shrink-0" />
       </SiteHeader>
 
       <motion.div

@@ -5,7 +5,7 @@ const site = SITE_URL;
 
 export default function robots(): MetadataRoute.Robots {
   return {
-    rules: { userAgent: "*", allow: "/", disallow: ["/go/", "/api/"] },
+    rules: { userAgent: "*", allow: "/", disallow: ["/go/", "/api/", "/w/", "/saved"] },
     sitemap: `${site}/sitemap.xml`,
   };
 }
