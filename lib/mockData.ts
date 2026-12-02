@@ -179,8 +179,20 @@ export function slugify(s: string): string {
     .replace(/^-|-$/g, "");
 }
 
-/** Number of photos per category in public/products (see CREDITS.md there). */
-const PHOTOS_PER_CATEGORY = 6;
+/**
+ * Photos available per category in public/products (see CREDITS.md there).
+ * There is one per seed row, so every product gets its own photo.
+ */
+const PHOTOS: Record<Category, number> = {
+  kettle: 16,
+  sneakers: 15,
+  perfume: 15,
+  "table-lamp": 15,
+  headphones: 15,
+  "linen-shirt": 13,
+  handbag: 14,
+  "coffee-maker": 15,
+};
 
 /** Round to a retail-looking price ending in 9 (e.g. 2,537 → 2,539). */
 function retailPrice(n: number): number {
@@ -205,7 +217,7 @@ function build(): Product[] {
           mrp: mrp > p ? mrp : undefined,
           currency: "INR",
           // Real CC0 category photos (public/products); the same product keeps one photo at every store.
-          imageUrl: `/products/${category}-${row % PHOTOS_PER_CATEGORY}.jpg`,
+          imageUrl: `/products/${category}-${row % PHOTOS[category]}.jpg`,
           productUrl: retailer.searchUrl(title),
           retailerId,
           tier: retailer.tier,
