@@ -157,7 +157,7 @@ export function Results({ q, mode }: { q: string; mode: Mode }) {
       })
       .catch((err) => {
         if (ac.signal.aborted) return;
-        console.warn("[fffshop] search failed", err);
+        console.warn("[goshopp] search failed", err);
         setState({ key, query: q, status: "error" });
       });
     return () => ac.abort();
@@ -208,7 +208,7 @@ export function Results({ q, mode }: { q: string; mode: Mode }) {
         setBusy(null);
       } catch (err) {
         if (ac.signal.aborted) return;
-        console.warn("[fffshop] load more failed", err);
+        console.warn("[goshopp] load more failed", err);
         setBusy("error");
       } finally {
         if (inflight.current.get(id) === ac) inflight.current.delete(id);

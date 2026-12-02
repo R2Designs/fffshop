@@ -13,7 +13,7 @@ export async function GET() {
   try {
     return json({ enabled: true, user, data: await getUserData(user.id) });
   } catch (err) {
-    console.error("[fffshop] /api/me failed", err);
+    console.error("[goshopp] /api/me failed", err);
     return json({ error: "Could not load your account" }, 500);
   }
 }

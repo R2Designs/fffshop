@@ -5,7 +5,7 @@ import * as schema from "./schema";
 
 export type DB = NodePgDatabase<typeof schema>;
 
-/** True when a Postgres connection string is configured. Without one, fffshop runs anonymous-only. */
+/** True when a Postgres connection string is configured. Without one, goshopp runs anonymous-only. */
 export function isDbConfigured(): boolean {
   return Boolean(process.env.DATABASE_URL);
 }

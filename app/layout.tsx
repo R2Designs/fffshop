@@ -25,15 +25,15 @@ const siteUrl = SITE_URL;
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "fffshop — search everything you can buy",
-    template: "%s · fffshop",
+    default: "goshopp — search everything you can buy",
+    template: "%s · goshopp",
   },
   description:
     "Everything you desire, at a glance: one search across India's favourite stores, from luxury to budget.",
   openGraph: {
-    title: "fffshop — search everything you can buy",
+    title: "goshopp — search everything you can buy",
     description: "Everything you desire, at a glance.",
-    siteName: "fffshop",
+    siteName: "goshopp",
     locale: "en_IN",
     type: "website",
   },

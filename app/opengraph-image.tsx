@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og";
 
-export const alt = "fffshop: search everything you can buy";
+export const alt = "goshopp: search everything you can buy";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -19,7 +19,7 @@ export default function OgImage() {
         color: "#111111",
       }}
     >
-      <div style={{ fontSize: 170, fontWeight: 700, letterSpacing: -8 }}>fffshop</div>
+      <div style={{ fontSize: 170, fontWeight: 700, letterSpacing: -8 }}>goshopp</div>
       <div style={{ fontSize: 44, marginTop: 4, color: "#333" }}>Everything you desire, at a glance.</div>
     </div>,
     size,

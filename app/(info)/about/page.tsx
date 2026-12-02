@@ -3,26 +3,26 @@ import Link from "next/link";
 
 export const metadata: Metadata = {
   title: "About",
-  description: "fffshop is a calm, beautiful way to search products across India's favourite stores.",
+  description: "goshopp is a calm, beautiful way to search products across India's favourite stores.",
 };
 
 export default function AboutPage() {
   return (
     <>
-      <h1>About fffshop</h1>
+      <h1>About goshopp</h1>
       <p>
-        fffshop is like a search engine, but only for things you can buy. Type what you’re looking for (a
-        kettle, a linen shirt, a perfume that feels like Paris) and fffshop gathers options from many Indian
+        goshopp is like a search engine, but only for things you can buy. Type what you’re looking for (a
+        kettle, a linen shirt, a perfume that feels like Paris) and goshopp gathers options from many Indian
         stores in one calm place: luxury boutiques, everyday and quick-commerce shops, and budget favourites.
       </p>
       <p>
-        When something catches your eye, fffshop opens that product on the store’s own website, where you buy
+        When something catches your eye, goshopp opens that product on the store’s own website, where you buy
         it. We never handle checkout, payments or your delivery details.
       </p>
 
       <h2>How we make money</h2>
       <p>
-        fffshop may earn a commission when you buy through our links. Stores and affiliate networks (such as
+        goshopp may earn a commission when you buy through our links. Stores and affiliate networks (such as
         Amazon Associates, Flipkart Affiliate and Cuelinks) pay us a small share of some sales. You pay the
         same price either way.
       </p>

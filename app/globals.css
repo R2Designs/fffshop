@@ -1,6 +1,6 @@
 @import "tailwindcss";
 
-/* ───────────────────────── fffshop design tokens ─────────────────────────
+/* ───────────────────────── goshopp design tokens ─────────────────────────
    Clean, white, photo-first layout with pastel accents. */
 :root {
   --bg: #ffffff;
@@ -20,7 +20,7 @@
   --beurre: #f8ebc4;
   --creme: #fbf7f1;
 
-  --ease-fffshop: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-goshopp: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @theme inline {
@@ -40,7 +40,7 @@
   --color-creme: var(--creme);
   --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-sora), var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
-  --ease-fffshop: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-goshopp: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 html {
@@ -75,7 +75,7 @@ body {
 }
 
 /* ───────────────────────── Pastel gradients ───────────────────────── */
-@keyframes fffshop-gradient {
+@keyframes goshopp-gradient {
   0%,
   100% {
     background-position: 0% 50%;
@@ -84,7 +84,7 @@ body {
     background-position: 100% 50%;
   }
 }
-.fffshop-gradient {
+.goshopp-gradient {
   background-image: linear-gradient(
     120deg,
     var(--blush),
@@ -95,31 +95,31 @@ body {
     var(--blush)
   );
   background-size: 300% 300%;
-  animation: fffshop-gradient 14s ease-in-out infinite;
+  animation: goshopp-gradient 14s ease-in-out infinite;
 }
-.fffshop-button {
+.goshopp-button {
   background: var(--primary);
   color: #ffffff;
   transition:
     background-color 0.2s,
     box-shadow 0.3s;
 }
-.fffshop-button:hover {
+.goshopp-button:hover {
   background: #000000;
   box-shadow: 0 8px 22px -8px rgba(0, 0, 0, 0.55);
 }
 
 /* ───────────────────────── Search ring ─────────────────────────
    A pastel conic gradient spinning inside a clipped, pill-shaped layer. */
-@keyframes fffshop-ring-spin {
+@keyframes goshopp-ring-spin {
   to {
     transform: translate(-50%, -50%) rotate(360deg);
   }
 }
-.fffshop-ring {
+.goshopp-ring {
   overflow: hidden;
 }
-.fffshop-ring::before {
+.goshopp-ring::before {
   content: "";
   position: absolute;
   left: 50%;
@@ -129,14 +129,14 @@ body {
   aspect-ratio: 1;
   transform: translate(-50%, -50%);
   background: conic-gradient(#f2b8c0, #cdbdf0, #b9d6f2, #c5e3c0, #f5df9e, #f2b8c0);
-  animation: fffshop-ring-spin 6s linear infinite;
+  animation: goshopp-ring-spin 6s linear infinite;
 }
-.fffshop-ring-fast::before {
+.goshopp-ring-fast::before {
   animation-duration: 2.4s;
 }
 
 /* ───────────────────────── Floating pastel orbs (hero) ───────────────────────── */
-@keyframes fffshop-float {
+@keyframes goshopp-float {
   0%,
   100% {
     transform: translate3d(0, 0, 0) scale(1);
@@ -148,16 +148,16 @@ body {
     transform: translate3d(-24px, 18px, 0) scale(0.95);
   }
 }
-.fffshop-orb {
+.goshopp-orb {
   position: absolute;
   border-radius: 9999px;
   filter: blur(40px);
   opacity: 0.75;
-  animation: fffshop-float 12s ease-in-out infinite;
+  animation: goshopp-float 12s ease-in-out infinite;
 }
 
 /* ───────────────────────── Skeleton shimmer ───────────────────────── */
-@keyframes fffshop-shimmer {
+@keyframes goshopp-shimmer {
   0% {
     background-position: -200% 0;
   }
@@ -165,28 +165,28 @@ body {
     background-position: 200% 0;
   }
 }
-.fffshop-shimmer {
+.goshopp-shimmer {
   background: linear-gradient(100deg, #f2f2f2 20%, #fbf3f6 40%, #f1eefa 55%, #f2f2f2 80%);
   background-size: 200% 100%;
-  animation: fffshop-shimmer 1.4s linear infinite;
+  animation: goshopp-shimmer 1.4s linear infinite;
 }
 
 /* ───────────────────────── Vinyl spin ───────────────────────── */
-@keyframes fffshop-spin {
+@keyframes goshopp-spin {
   to {
     transform: rotate(360deg);
   }
 }
-.fffshop-spin {
-  animation: fffshop-spin 4s linear infinite;
+.goshopp-spin {
+  animation: goshopp-spin 4s linear infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .fffshop-gradient,
-  .fffshop-orb,
-  .fffshop-shimmer,
-  .fffshop-spin,
-  .fffshop-ring::before {
+  .goshopp-gradient,
+  .goshopp-orb,
+  .goshopp-shimmer,
+  .goshopp-spin,
+  .goshopp-ring::before {
     animation: none !important;
   }
 }

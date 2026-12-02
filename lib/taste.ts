@@ -62,7 +62,7 @@ export function recordClick(e: Omit<ClickEvent, "at">): void {
   const event: ClickEvent = { ...e, at: Date.now() };
   writeJSON(CLICKS_KEY, [...getClicks(), event].slice(-MAX_CLICKS));
   emitSync({ type: "profile" });
-  console.info("[fffshop] click", event);
+  console.info("[goshopp] click", event);
 }
 
 /** Replace local history with the account's copy (no sync event). */

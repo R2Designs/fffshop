@@ -38,7 +38,7 @@ export async function POST(req: Request) {
     });
     return json({ data });
   } catch (err) {
-    console.error("[fffshop] sync failed", err);
+    console.error("[goshopp] sync failed", err);
     return json({ error: "Sync failed" }, 500);
   }
 }

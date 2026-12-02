@@ -19,7 +19,7 @@ export async function getSessionUser(): Promise<SessionUser | null> {
     const { id, email, name, image } = session.user;
     return { id, email, name, image: image ?? null };
   } catch (err) {
-    console.error("[fffshop] getSession failed", err);
+    console.error("[goshopp] getSession failed", err);
     return null;
   }
 }

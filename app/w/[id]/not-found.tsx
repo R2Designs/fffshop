@@ -15,7 +15,7 @@ export default function SharedWishlistNotFound() {
           href="/"
           className="bg-primary mt-6 inline-block rounded-full px-5 py-3 text-sm font-semibold text-white"
         >
-          Search fffshop
+          Search goshopp
         </Link>
       </section>
     </PageFrame>

@@ -1,4 +1,4 @@
-/** Shared domain types for fffshop. */
+/** Shared domain types for goshopp. */
 
 export type Tier = "premium" | "everyday" | "budget";
 
