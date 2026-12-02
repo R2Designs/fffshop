@@ -42,6 +42,8 @@ export interface AlertStore {
   rearm(userId: string, productId: string): Promise<void>;
 
   getUserWatches(userId: string): Promise<Array<{ productId: string } & WatchSettings>>;
+  /** Whether the product is in the user's wishlist (alerts need a saved item). */
+  isSaved(userId: string, productId: string): Promise<boolean>;
   setWatch(userId: string, productId: string, settings: WatchSettings): Promise<void>;
   removeWatch(userId: string, productId: string): Promise<void>;
   /** productId "*" removes all of the user's watches (email unsubscribe). */
@@ -102,6 +104,9 @@ export class MemoryAlertStore implements AlertStore {
     return [...this.watches.values()]
       .filter((w) => w.userId === userId)
       .map(({ productId, targetPrice, minDropPct }) => ({ productId, targetPrice, minDropPct }));
+  }
+  async isSaved(userId: string, productId: string) {
+    return Boolean(this.saved.get(userId)?.has(productId));
   }
   async setWatch(userId: string, productId: string, settings: WatchSettings) {
     const k = this.key(userId, productId);

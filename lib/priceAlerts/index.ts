@@ -1,13 +1,14 @@
+import { singleton } from "../cache";
+import { isDbConfigured } from "../db";
+import { DbAlertStore } from "./dbStore";
 import { memoryStore, type AlertStore } from "./store";
 
 /**
- * The store the API and cron job use.
- * TODO(accounts): return the Postgres store (lib/priceAlerts/dbStore.ts, on
- * the accounts tables) when DATABASE_URL is set; the in-memory store is for
- * local development only and forgets everything on restart.
+ * Postgres when accounts are configured (DATABASE_URL); otherwise an
+ * in-memory store that only exists for local development.
  */
 export function getAlertStore(): AlertStore {
-  return memoryStore();
+  return isDbConfigured() ? singleton("priceAlertDbStore", () => new DbAlertStore()) : memoryStore();
 }
 
 export { runPriceCheck } from "./run";

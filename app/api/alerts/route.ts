@@ -33,7 +33,11 @@ export async function PUT(req: NextRequest) {
   if (!productId || targetPrice === undefined || minDropPct === undefined) {
     return NextResponse.json({ error: "Invalid alert" }, { status: 400, headers: noStore });
   }
-  await getAlertStore().setWatch(user.id, productId, { targetPrice, minDropPct });
+  const store = getAlertStore();
+  if (!(await store.isSaved(user.id, productId))) {
+    return NextResponse.json({ error: "Save the item first" }, { status: 409, headers: noStore });
+  }
+  await store.setWatch(user.id, productId, { targetPrice, minDropPct });
   return NextResponse.json({ ok: true }, { headers: noStore });
 }
 
