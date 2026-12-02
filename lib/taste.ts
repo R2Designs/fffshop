@@ -1,11 +1,12 @@
 import { useSyncExternalStore } from "react";
 import { readJSON, subscribeStorage, writeJSON } from "./storage";
+import { emitSync } from "./syncBus";
 import type { Mode, Tier } from "./types";
 
 /**
- * Personalisation v1: local only, no accounts, nothing sent to a server.
- * Kept in one module so it can later move server-side and grow into a proper
- * recommendation engine with the same API.
+ * Personalisation v1: kept in this browser and, when signed in, mirrored to
+ * the account (see components/AccountProvider). Kept in one module so it can
+ * grow into a proper recommendation engine with the same API.
  */
 
 const SEARCHES_KEY = "fffshop:searches";
@@ -35,10 +36,12 @@ export function recordSearch(q: string): void {
   if (!query) return;
   const rest = getRecentSearches().filter((s) => s.toLowerCase() !== query.toLowerCase());
   writeJSON(SEARCHES_KEY, [query, ...rest].slice(0, MAX_SEARCHES));
+  emitSync({ type: "profile" });
 }
 
 export function clearRecentSearches(): void {
   writeJSON(SEARCHES_KEY, []);
+  emitSync({ type: "profile" });
 }
 
 /* ── Clicks ───────────────────────────────────────────────────────────── */
@@ -51,7 +54,14 @@ export function getClicks(): ClickEvent[] {
 export function recordClick(e: Omit<ClickEvent, "at">): void {
   const event: ClickEvent = { ...e, at: Date.now() };
   writeJSON(CLICKS_KEY, [...getClicks(), event].slice(-MAX_CLICKS));
+  emitSync({ type: "profile" });
   console.info("[fffshop] click", event);
+}
+
+/** Replace local history with the account's copy (no sync event). */
+export function replaceLocalHistory(recentSearches: string[], clicks: ClickEvent[]): void {
+  writeJSON(SEARCHES_KEY, recentSearches.slice(0, MAX_SEARCHES));
+  writeJSON(CLICKS_KEY, clicks.slice(-MAX_CLICKS));
 }
 
 /* ── Taste profile ────────────────────────────────────────────────────── */
