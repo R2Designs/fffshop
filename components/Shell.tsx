@@ -53,7 +53,7 @@ function SiteHeader({ children }: { children?: React.ReactNode }) {
       }`}
     >
       <div className="mx-auto flex h-[72px] max-w-[1760px] items-center gap-4 px-4 sm:px-6 lg:h-20 lg:px-10">
-        <motion.div layoutId="vista-logo" className="shrink-0">
+        <motion.div layoutId="fffshop-logo" className="shrink-0">
           <Link href="/" aria-label="fffshop home" className="block rounded-xl">
             <Logo size="sm" />
           </Link>
@@ -143,20 +143,20 @@ function Landing() {
           {/* Backdrop lives in its own clipped layer so the search suggestions can overflow the hero. */}
           <div aria-hidden className="absolute inset-0 -z-10 overflow-hidden rounded-[32px]">
             <motion.div
-              className="vista-gradient absolute inset-0 opacity-70"
+              className="fffshop-gradient absolute inset-0 opacity-70"
               initial={{ opacity: 0, scale: 1.05 }}
               animate={{ opacity: 0.7, scale: 1 }}
               {...leave}
               transition={{ duration: 1.2, ease: EASE }}
             />
             <div className="absolute inset-0">
-              <span className="vista-orb bg-blush top-[-60px] left-[8%] h-56 w-56" />
+              <span className="fffshop-orb bg-blush top-[-60px] left-[8%] h-56 w-56" />
               <span
-                className="vista-orb bg-lavande top-[30%] right-[6%] h-64 w-64"
+                className="fffshop-orb bg-lavande top-[30%] right-[6%] h-64 w-64"
                 style={{ animationDelay: "-4s" }}
               />
               <span
-                className="vista-orb bg-beurre bottom-[-80px] left-[40%] h-56 w-72"
+                className="fffshop-orb bg-beurre bottom-[-80px] left-[40%] h-56 w-72"
                 style={{ animationDelay: "-8s" }}
               />
             </div>

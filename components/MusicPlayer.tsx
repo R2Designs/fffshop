@@ -155,7 +155,7 @@ export function MusicPlayer() {
             initial={{ opacity: 0, y: 6 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 6 }}
-            className="vista-gradient text-ink rounded-full px-3.5 py-1.5 text-xs font-semibold shadow-md"
+            className="fffshop-gradient text-ink rounded-full px-3.5 py-1.5 text-xs font-semibold shadow-md"
           >
             ♪ Tap for ambience
           </motion.button>
@@ -179,7 +179,7 @@ export function MusicPlayer() {
           <svg
             aria-hidden
             viewBox="0 0 36 36"
-            className={`absolute inset-0 h-9 w-9 ${playing ? "vista-spin" : ""}`}
+            className={`absolute inset-0 h-9 w-9 ${playing ? "fffshop-spin" : ""}`}
           >
             <circle cx="18" cy="18" r="17" fill="#222222" />
             <circle cx="18" cy="18" r="13" fill="none" stroke="#4A4452" strokeWidth="0.6" />

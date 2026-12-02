@@ -15,7 +15,7 @@ export default function InfoLayout({ children }: { children: React.ReactNode }) 
           </Link>
         </div>
       </header>
-      <div aria-hidden className="vista-gradient h-40 opacity-60 sm:h-52" />
+      <div aria-hidden className="fffshop-gradient h-40 opacity-60 sm:h-52" />
       <main
         id="main"
         className="relative mx-auto -mt-24 w-full max-w-3xl px-4 sm:-mt-32 sm:px-6 [&_a]:font-semibold [&_a]:underline [&_a]:underline-offset-4 [&_h1]:text-4xl [&_h1]:font-extrabold [&_h1]:tracking-tight sm:[&_h1]:text-5xl [&_h2]:mt-10 [&_h2]:text-2xl [&_h2]:font-bold [&_h2]:tracking-tight [&_li]:mt-2 [&_p]:mt-4 [&_p]:leading-relaxed [&_ul]:mt-4 [&_ul]:list-disc [&_ul]:pl-6"

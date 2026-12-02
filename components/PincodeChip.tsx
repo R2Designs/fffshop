@@ -215,7 +215,7 @@ export function PincodeChip({ variant = "chip", onOpenChange }: Props) {
                 <button
                   type="button"
                   onClick={save}
-                  className="vista-button rounded-xl px-4 py-2.5 text-sm font-semibold"
+                  className="fffshop-button rounded-xl px-4 py-2.5 text-sm font-semibold"
                 >
                   Save
                 </button>

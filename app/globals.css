@@ -20,7 +20,7 @@
   --beurre: #f8ebc4;
   --creme: #fbf7f1;
 
-  --ease-vista: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-fffshop: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @theme inline {
@@ -40,7 +40,7 @@
   --color-creme: var(--creme);
   --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-sora), var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
-  --ease-vista: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-fffshop: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 html {
@@ -75,7 +75,7 @@ body {
 }
 
 /* ───────────────────────── Pastel gradients ───────────────────────── */
-@keyframes vista-gradient {
+@keyframes fffshop-gradient {
   0%,
   100% {
     background-position: 0% 50%;
@@ -84,7 +84,7 @@ body {
     background-position: 100% 50%;
   }
 }
-.vista-gradient {
+.fffshop-gradient {
   background-image: linear-gradient(
     120deg,
     var(--blush),
@@ -95,31 +95,31 @@ body {
     var(--blush)
   );
   background-size: 300% 300%;
-  animation: vista-gradient 14s ease-in-out infinite;
+  animation: fffshop-gradient 14s ease-in-out infinite;
 }
-.vista-button {
+.fffshop-button {
   background: var(--primary);
   color: #ffffff;
   transition:
     background-color 0.2s,
     box-shadow 0.3s;
 }
-.vista-button:hover {
+.fffshop-button:hover {
   background: #000000;
   box-shadow: 0 8px 22px -8px rgba(0, 0, 0, 0.55);
 }
 
 /* ───────────────────────── Search ring ─────────────────────────
    A pastel conic gradient spinning inside a clipped, pill-shaped layer. */
-@keyframes vista-ring-spin {
+@keyframes fffshop-ring-spin {
   to {
     transform: translate(-50%, -50%) rotate(360deg);
   }
 }
-.vista-ring {
+.fffshop-ring {
   overflow: hidden;
 }
-.vista-ring::before {
+.fffshop-ring::before {
   content: "";
   position: absolute;
   left: 50%;
@@ -129,14 +129,14 @@ body {
   aspect-ratio: 1;
   transform: translate(-50%, -50%);
   background: conic-gradient(#f2b8c0, #cdbdf0, #b9d6f2, #c5e3c0, #f5df9e, #f2b8c0);
-  animation: vista-ring-spin 6s linear infinite;
+  animation: fffshop-ring-spin 6s linear infinite;
 }
-.vista-ring-fast::before {
+.fffshop-ring-fast::before {
   animation-duration: 2.4s;
 }
 
 /* ───────────────────────── Floating pastel orbs (hero) ───────────────────────── */
-@keyframes vista-float {
+@keyframes fffshop-float {
   0%,
   100% {
     transform: translate3d(0, 0, 0) scale(1);
@@ -148,16 +148,16 @@ body {
     transform: translate3d(-24px, 18px, 0) scale(0.95);
   }
 }
-.vista-orb {
+.fffshop-orb {
   position: absolute;
   border-radius: 9999px;
   filter: blur(40px);
   opacity: 0.75;
-  animation: vista-float 12s ease-in-out infinite;
+  animation: fffshop-float 12s ease-in-out infinite;
 }
 
 /* ───────────────────────── Skeleton shimmer ───────────────────────── */
-@keyframes vista-shimmer {
+@keyframes fffshop-shimmer {
   0% {
     background-position: -200% 0;
   }
@@ -165,28 +165,28 @@ body {
     background-position: 200% 0;
   }
 }
-.vista-shimmer {
+.fffshop-shimmer {
   background: linear-gradient(100deg, #f2f2f2 20%, #fbf3f6 40%, #f1eefa 55%, #f2f2f2 80%);
   background-size: 200% 100%;
-  animation: vista-shimmer 1.4s linear infinite;
+  animation: fffshop-shimmer 1.4s linear infinite;
 }
 
 /* ───────────────────────── Vinyl spin ───────────────────────── */
-@keyframes vista-spin {
+@keyframes fffshop-spin {
   to {
     transform: rotate(360deg);
   }
 }
-.vista-spin {
-  animation: vista-spin 4s linear infinite;
+.fffshop-spin {
+  animation: fffshop-spin 4s linear infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .vista-gradient,
-  .vista-orb,
-  .vista-shimmer,
-  .vista-spin,
-  .vista-ring::before {
+  .fffshop-gradient,
+  .fffshop-orb,
+  .fffshop-shimmer,
+  .fffshop-spin,
+  .fffshop-ring::before {
     animation: none !important;
   }
 }
