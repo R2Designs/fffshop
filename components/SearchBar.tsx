@@ -13,7 +13,7 @@ const PROMPTS = [
 /** Typewriter that cycles through PROMPTS. Static rotation under reduced motion. */
 function useTypewriter(active: boolean) {
   const reduce = useReducedMotion();
-  const [text, setText] = useState(PROMPTS[0]);
+  const [text, setText] = useState("");
 
   useEffect(() => {
     if (!active) return;
@@ -23,11 +23,15 @@ function useTypewriter(active: boolean) {
     let timer: ReturnType<typeof setTimeout>;
 
     if (reduce) {
+      const first = setTimeout(() => setText(PROMPTS[0]), 0);
       const id = setInterval(() => {
         prompt = (prompt + 1) % PROMPTS.length;
         setText(PROMPTS[prompt]);
       }, 3200);
-      return () => clearInterval(id);
+      return () => {
+        clearTimeout(first);
+        clearInterval(id);
+      };
     }
 
     const tick = () => {
@@ -53,7 +57,6 @@ function useTypewriter(active: boolean) {
         timer = setTimeout(tick, 32);
       }
     };
-    setText("");
     timer = setTimeout(tick, 400);
     return () => clearTimeout(timer);
   }, [active, reduce]);

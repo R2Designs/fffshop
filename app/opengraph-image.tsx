@@ -21,7 +21,7 @@ export default function OgImage() {
           color: "#2E2A33",
         }}
       >
-        {/* eslint-disable-next-line @next/next/no-img-element */}
+        { }
         <img src={logoMarkDataUri()} width={150} height={200} alt="" />
         <div style={{ fontSize: 120, fontStyle: "italic", letterSpacing: 8, marginTop: 16 }}>Vista</div>
         <div style={{ fontSize: 36, marginTop: 8 }}>Tout ce que vous désirez, en un regard.</div>
