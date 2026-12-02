@@ -12,7 +12,9 @@ export default function PrivacyPage() {
     <>
       <h1>Privacy</h1>
       <p>
-        The short version: fffshop has no accounts, and the little it remembers stays in your own browser.
+        The short version: you can use fffshop without an account, and then the little it remembers stays in
+        your own browser. If you sign in with Google, the same things are kept with your account so they
+        follow you across devices.
       </p>
 
       <h2>What we keep on your device</h2>
@@ -25,7 +27,7 @@ export default function PrivacyPage() {
           <strong>The products you click</strong> (product, store, category, brand, price and time).
         </li>
         <li>
-          <strong>Products you save</strong> with the heart button, with their category, brand and price.
+          <strong>Products you save</strong> with the heart button (name, brand, price, photo and store).
         </li>
         <li>
           <strong>Your music settings</strong>: on or off, and volume.
@@ -35,14 +37,23 @@ export default function PrivacyPage() {
         </li>
       </ul>
       <p>
-        The history itself never leaves your device. To fill “Picked for you” and to order results, your
-        browser sends a short summary with the request: up to four favourite categories, up to eight brands,
-        whether you lean premium, everyday or budget, and a typical price per category. Our server uses it to
-        answer that one request and does not store or log it.
+        The history itself stays in your browser unless you sign in. To fill “Picked for you” and to order
+        results, your browser sends a short summary with the request: up to four favourite categories, up to
+        eight brands, whether you lean premium, everyday or budget, and a typical price per category. Our
+        server uses it to answer that one request and does not store or log it.
       </p>
       <p>
-        You can remove all of this at any time with “Start fresh” under Picked for you, “Clear” next to Recent
-        searches, or by clearing this site’s data in your browser settings.
+        You can remove your searches and clicks at any time with “Start fresh” under Picked for you, “Clear”
+        next to Recent searches, or by clearing this site’s data in your browser settings.
+      </p>
+
+      <h2>If you sign in (optional)</h2>
+      <p>
+        Signing in with Google is optional. If you do, we receive your name, email address and profile photo
+        from Google, and store them with the list above (saved products, recent searches, product clicks and
+        pincode) so they sync across your devices. The first time you sign in on a browser, what that browser
+        had already saved is added to your account. Signing out clears it from that browser; your account
+        keeps it. We never see your Google password.
       </p>
 
       <h2>Location (optional)</h2>

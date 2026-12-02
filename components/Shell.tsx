@@ -13,7 +13,6 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useRef, useState } from "react";
 import { queryCategories } from "@/lib/matching";
 import type { Pick } from "@/lib/personalize";
-import { readJSON } from "@/lib/storage";
 import {
   clearRecentSearches,
   clearTaste,
@@ -22,7 +21,9 @@ import {
   useRecentSearches,
   useTasteQuery,
 } from "@/lib/taste";
+import { getLocalWishlist } from "@/lib/wishlist";
 import { isMode, type Mode, type Product } from "@/lib/types";
+import { AccountButton } from "./AccountButton";
 import { CategoryBar } from "./CategoryBar";
 import { Logo } from "./Logo";
 import { PincodeChip } from "./PincodeChip";
@@ -142,7 +143,8 @@ function PicksShelf() {
       .then((r) => r.json())
       .then((d: { picks: Pick[] }) => {
         // Skip what's already saved; things already opened go to the back.
-        const saved = new Set(readJSON<string[]>("fffshop:saved", []));
+        const { items, legacyIds } = getLocalWishlist();
+        const saved = new Set([...legacyIds, ...items.map((i) => i.id)]);
         const opened = new Set(getClicks().map((c) => c.productId));
         const fresh = d.picks.filter((p) => !saved.has(p.product.id));
         const ordered = [
@@ -234,6 +236,9 @@ function Landing() {
           <Link href="/privacy" className="hover:bg-soft hidden rounded-full px-4 py-2.5 sm:block">
             Privacy
           </Link>
+          <div className="ml-1">
+            <AccountButton />
+          </div>
         </nav>
       </SiteHeader>
 
@@ -402,7 +407,9 @@ function ResultsView() {
         <div className="flex min-w-0 flex-1 justify-center">
           <SearchBar variant="header" defaultValue={q} onSubmit={newSearch} />
         </div>
-        <div className="hidden w-[104px] lg:block" aria-hidden />
+        <div className="flex shrink-0 justify-end lg:w-[104px]">
+          <AccountButton />
+        </div>
       </SiteHeader>
 
       <motion.div

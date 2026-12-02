@@ -2,21 +2,21 @@ import { useSyncExternalStore } from "react";
 import { normalize, queryCategories } from "./matching";
 import { tasteToParams, topWeights, type Taste } from "./personalize";
 import type { Category } from "./retailers";
-import { readJSON, removeKey, subscribeStorage, writeJSON } from "./storage";
-import type { Mode, Product, Tier } from "./types";
+import { readJSON, subscribeStorage, writeJSON } from "./storage";
+import { emitSync } from "./syncBus";
+import type { Mode, Tier } from "./types";
+import { getLocalWishlist } from "./wishlist";
 
 /**
- * Personalisation v1: local only, no accounts, nothing sent to a server.
- * Kept in one module so it can later move server-side and grow into a proper
- * recommendation engine with the same API.
+ * Personalisation v1: kept in this browser and, when signed in, mirrored to
+ * the account (see components/AccountProvider). Kept in one module so it can
+ * grow into a proper recommendation engine with the same API.
  */
 
 const SEARCHES_KEY = "fffshop:searches";
 const CLICKS_KEY = "fffshop:clicks";
 const MAX_SEARCHES = 20;
-const LIKES_KEY = "fffshop:likes";
 const MAX_CLICKS = 200;
-const MAX_LIKES = 200;
 
 export interface ClickEvent {
   productId: string;
@@ -29,9 +29,6 @@ export interface ClickEvent {
   query?: string;
   at: number;
 }
-
-/** A product someone hearted, kept as a taste signal (the wishlist itself only stores ids). */
-export type LikeEvent = Omit<ClickEvent, "retailerId" | "query">;
 
 /* ── Searches ─────────────────────────────────────────────────────────── */
 
@@ -46,10 +43,12 @@ export function recordSearch(q: string): void {
   if (!query) return;
   const rest = getRecentSearches().filter((s) => s.toLowerCase() !== query.toLowerCase());
   writeJSON(SEARCHES_KEY, [query, ...rest].slice(0, MAX_SEARCHES));
+  emitSync({ type: "profile" });
 }
 
 export function clearRecentSearches(): void {
   writeJSON(SEARCHES_KEY, []);
+  emitSync({ type: "profile" });
 }
 
 /* ── Clicks ───────────────────────────────────────────────────────────── */
@@ -62,37 +61,21 @@ export function getClicks(): ClickEvent[] {
 export function recordClick(e: Omit<ClickEvent, "at">): void {
   const event: ClickEvent = { ...e, at: Date.now() };
   writeJSON(CLICKS_KEY, [...getClicks(), event].slice(-MAX_CLICKS));
+  emitSync({ type: "profile" });
   console.info("[fffshop] click", event);
 }
 
-/* ── Likes (hearts) ───────────────────────────────────────────────────── */
-
-export function getLikes(): LikeEvent[] {
-  const list = readJSON<unknown>(LIKES_KEY, []);
-  return Array.isArray(list) ? (list as LikeEvent[]) : [];
+/** Replace local history with the account's copy (no sync event). */
+export function replaceLocalHistory(recentSearches: string[], clicks: ClickEvent[]): void {
+  writeJSON(SEARCHES_KEY, recentSearches.slice(0, MAX_SEARCHES));
+  writeJSON(CLICKS_KEY, clicks.slice(-MAX_CLICKS));
 }
 
-/** Call when a product is hearted (liked = true) or un-hearted (false). */
-export function recordLike(p: Product, liked: boolean): void {
-  const rest = getLikes().filter((l) => l.productId !== p.id);
-  if (liked) {
-    rest.push({
-      productId: p.id,
-      tier: p.tier,
-      price: p.price,
-      category: p.category,
-      brand: p.brand,
-      at: Date.now(),
-    });
-  }
-  writeJSON(LIKES_KEY, rest.slice(-MAX_LIKES));
-}
-
-/** Forget searches, clicks and likes (saved hearts stay). */
+/** Forget searches and clicks, here and (when signed in) on the account. Saved hearts stay. */
 export function clearTaste(): void {
-  removeKey(SEARCHES_KEY);
-  removeKey(CLICKS_KEY);
-  removeKey(LIKES_KEY);
+  writeJSON(SEARCHES_KEY, []);
+  writeJSON(CLICKS_KEY, []);
+  emitSync({ type: "profile" });
 }
 
 /* ── Taste profile ────────────────────────────────────────────────────── */
@@ -124,15 +107,29 @@ export function defaultMode(profile = tasteProfile()): Mode {
   return "all";
 }
 
+const SAVED_KEY = "fffshop:saved";
+
+/** Saved products as taste events; the category is inferred from the title. */
+function savedAsEvents() {
+  return getLocalWishlist().items.map((s) => ({
+    tier: s.tier,
+    price: s.price,
+    brand: s.brand,
+    category: [...queryCategories(s.title)][0] as string | undefined,
+    at: s.savedAt,
+  }));
+}
+
 /**
  * Boil local history down to the small `Taste` summary used for picks and
- * ranking. Clicks count 2, likes 3, and both fade with a 30-day half-life;
+ * ranking. Clicks count 2, saved (hearted) products 3, and both fade with a
+ * 30-day half-life;
  * searches count 1 for the newest, fading by 15% per older search.
  */
 export function buildTaste(
   searches = getRecentSearches(),
   clicks = getClicks(),
-  likes = getLikes(),
+  likes = savedAsEvents(),
   now = Date.now(),
 ): Taste {
   const cats = new Map<Category, number>();
@@ -225,7 +222,7 @@ export function useTasteQuery(): string {
     () => {
       let raw = "";
       try {
-        raw = [SEARCHES_KEY, CLICKS_KEY, LIKES_KEY].map((k) => window.localStorage.getItem(k)).join("\u0000");
+        raw = [SEARCHES_KEY, CLICKS_KEY, SAVED_KEY].map((k) => window.localStorage.getItem(k)).join("\u0000");
       } catch {
         /* blocked */
       }

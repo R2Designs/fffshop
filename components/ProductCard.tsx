@@ -4,7 +4,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import Image from "next/image";
 import { useState } from "react";
 import { getRetailer } from "@/lib/retailers";
-import { recordClick, recordLike } from "@/lib/taste";
+import { recordClick } from "@/lib/taste";
 import type { Product } from "@/lib/types";
 import { toggleSaved } from "@/lib/wishlist";
 import { formatINR } from "./PriceTag";
@@ -192,9 +192,7 @@ export function ProductCard({
       <motion.button
         type="button"
         onClick={() => {
-          const nowSaved = toggleSaved(p.id);
-          recordLike(p, nowSaved);
-          if (nowSaved) setBurst((n) => n + 1);
+          if (toggleSaved(p)) setBurst((n) => n + 1);
         }}
         whileTap={{ scale: 0.8 }}
         aria-pressed={saved}
