@@ -24,6 +24,8 @@ type Props = {
   nearYou: boolean;
   lowest: boolean;
   priority?: boolean;
+  /** Optional row under the card (e.g. a price-alert toggle on /saved). */
+  footer?: React.ReactNode;
   /** Why this was picked for the visitor ("You like Smeg"); shown as a badge. */
   reason?: string;
   /** Prefix for the shared-layout id, so the same product can sit in two grids on one page. */
@@ -66,6 +68,7 @@ export function ProductCard({
   priority,
   reason,
   layoutScope = "card",
+  footer,
 }: Props) {
   const retailer = getRetailer(p.retailerId);
   const store = retailer?.name ?? "the store";
@@ -215,6 +218,7 @@ export function ProductCard({
         </motion.svg>
         <AnimatePresence>{burst > 0 && saved && <HeartBurst key={burst} />}</AnimatePresence>
       </motion.button>
+      {footer ? <div className="mt-2 px-0.5">{footer}</div> : null}
     </motion.li>
   );
 }

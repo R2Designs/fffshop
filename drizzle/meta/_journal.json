@@ -15,6 +15,13 @@
       "when": 1796228316022,
       "tag": "0001_quiet_timeslip",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796228491403,
+      "tag": "0002_shared_wishlists",
+      "breakpoints": true
     }
   ]
 }

@@ -17,6 +17,8 @@ type Props = {
   /** A pincode is set, so quick-commerce cards get "Near you". */
   hasPincode?: boolean;
   priorityFirst?: boolean;
+  /** Optional content under each card. */
+  renderFooter?: (p: Product) => React.ReactNode;
   /** Per-product reason badges (personal picks). */
   reasons?: Map<string, string>;
   /** Shared-layout scope; give a second grid on the same page its own. */
@@ -33,6 +35,7 @@ export function ProductGrid({
   markLowest = false,
   hasPincode = false,
   priorityFirst,
+  renderFooter,
   reasons,
   layoutScope,
 }: Props) {
@@ -50,6 +53,7 @@ export function ProductGrid({
             nearYou={hasPincode && Boolean(getRetailer(p.retailerId)?.quickCommerce)}
             lowest={markLowest && i === 0}
             priority={priorityFirst && i < 4}
+            footer={renderFooter?.(p)}
             reason={reasons?.get(p.id) || undefined}
             layoutScope={layoutScope}
           />

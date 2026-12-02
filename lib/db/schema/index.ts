@@ -5,3 +5,4 @@
 export * from "./auth";
 export * from "./userData";
 export * from "./alerts";
+export * from "./share";
