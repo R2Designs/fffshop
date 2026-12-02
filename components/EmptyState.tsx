@@ -60,7 +60,7 @@ export function ErrorState({ onRetry }: { onRetry: () => void }) {
       <button
         type="button"
         onClick={onRetry}
-        className="vista-button text-ink mt-6 rounded-full px-6 py-2.5 font-medium shadow-[0_8px_22px_-10px_rgba(232,169,169,0.9)] transition-transform hover:-translate-y-0.5"
+        className="vista-button mt-6 rounded-full px-6 py-2.5 font-semibold transition-transform hover:-translate-y-0.5"
       >
         Try again
       </button>

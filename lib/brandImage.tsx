@@ -1,11 +1,4 @@
-import { logoMarkSvg } from "@/components/Logo";
-
-/** Data URI of the logo mark, for next/og ImageResponse (Satori renders <img> SVGs). */
-export function logoMarkDataUri(): string {
-  return `data:image/svg+xml;base64,${Buffer.from(logoMarkSvg("og")).toString("base64")}`;
-}
-
-/** A square icon: the arched window on a creme tile. */
+/** Square app icon: a white "v" on a black tile (used by the PNG favicon and Apple icon). */
 export function IconTile({ size }: { size: number }) {
   return (
     <div
@@ -15,12 +8,20 @@ export function IconTile({ size }: { size: number }) {
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
-        background: "#FFFFFF",
-        borderRadius: size * 0.22,
+        background: "#111111",
+        borderRadius: size * 0.24,
       }}
     >
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={logoMarkDataUri()} width={size * 0.78} height={size * 0.6} alt="" />
+      <svg width={size * 0.56} height={size * 0.56} viewBox="0 0 24 24">
+        <path
+          d="M5 6.5 12 18l7-11.5"
+          fill="none"
+          stroke="#FFFFFF"
+          strokeWidth={3.6}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </svg>
     </div>
   );
 }

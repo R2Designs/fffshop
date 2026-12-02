@@ -139,25 +139,27 @@ function Landing() {
 
       <main id="main" className="mx-auto w-full max-w-[1760px] flex-1 px-4 sm:px-6 lg:px-10">
         {/* Hero */}
-        <section className="relative isolate mt-4 overflow-hidden rounded-[32px] px-4 pt-14 pb-12 text-center sm:mt-6 sm:pt-20 sm:pb-16">
-          <motion.div
-            aria-hidden
-            className="vista-gradient absolute inset-0 -z-10 opacity-70"
-            initial={{ opacity: 0, scale: 1.05 }}
-            animate={{ opacity: 0.7, scale: 1 }}
-            {...leave}
-            transition={{ duration: 1.2, ease: EASE }}
-          />
-          <div aria-hidden className="absolute inset-0 -z-10">
-            <span className="vista-orb bg-blush top-[-60px] left-[8%] h-56 w-56" />
-            <span
-              className="vista-orb bg-lavande top-[30%] right-[6%] h-64 w-64"
-              style={{ animationDelay: "-4s" }}
+        <section className="relative isolate z-10 mt-4 rounded-[32px] px-4 pt-14 pb-12 text-center sm:mt-6 sm:pt-20 sm:pb-16">
+          {/* Backdrop lives in its own clipped layer so the search suggestions can overflow the hero. */}
+          <div aria-hidden className="absolute inset-0 -z-10 overflow-hidden rounded-[32px]">
+            <motion.div
+              className="vista-gradient absolute inset-0 opacity-70"
+              initial={{ opacity: 0, scale: 1.05 }}
+              animate={{ opacity: 0.7, scale: 1 }}
+              {...leave}
+              transition={{ duration: 1.2, ease: EASE }}
             />
-            <span
-              className="vista-orb bg-beurre bottom-[-80px] left-[40%] h-56 w-72"
-              style={{ animationDelay: "-8s" }}
-            />
+            <div className="absolute inset-0">
+              <span className="vista-orb bg-blush top-[-60px] left-[8%] h-56 w-56" />
+              <span
+                className="vista-orb bg-lavande top-[30%] right-[6%] h-64 w-64"
+                style={{ animationDelay: "-4s" }}
+              />
+              <span
+                className="vista-orb bg-beurre bottom-[-80px] left-[40%] h-56 w-72"
+                style={{ animationDelay: "-8s" }}
+              />
+            </div>
           </div>
 
           <motion.h1
@@ -176,17 +178,27 @@ function Landing() {
               </motion.span>
             ))}
             <br className="hidden sm:block" />
-            {HEADLINE_ACCENT.map((w, i) => (
+            <span className="relative isolate inline-block">
+              {/* Pastel highlighter that swipes in under the accent words. */}
               <motion.span
-                key={w}
-                className="text-rose-deep mr-[0.22em] inline-block"
-                initial={{ opacity: 0, y: 40, filter: "blur(8px)" }}
-                animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-                transition={{ delay: 0.35 + i * 0.08, duration: 0.7, ease: EASE }}
-              >
-                {w}
-              </motion.span>
-            ))}
+                aria-hidden
+                className="absolute inset-x-[-0.08em] bottom-[0.06em] -z-10 h-[0.36em] origin-left rounded-full bg-gradient-to-r from-[#F6D6D6] via-[#DCD3F0] to-[#CFE1F2]"
+                initial={{ scaleX: 0 }}
+                animate={{ scaleX: 1 }}
+                transition={{ delay: 0.85, duration: 0.8, ease: EASE }}
+              />
+              {HEADLINE_ACCENT.map((w, i) => (
+                <motion.span
+                  key={w}
+                  className={`inline-block ${i < HEADLINE_ACCENT.length - 1 ? "mr-[0.22em]" : ""}`}
+                  initial={{ opacity: 0, y: 40, filter: "blur(8px)" }}
+                  animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                  transition={{ delay: 0.35 + i * 0.08, duration: 0.7, ease: EASE }}
+                >
+                  {w}
+                </motion.span>
+              ))}
+            </span>
           </motion.h1>
           <motion.p
             {...leave}
@@ -199,7 +211,7 @@ function Landing() {
           </motion.p>
 
           <motion.div
-            className="mt-9 flex justify-center"
+            className="relative z-30 mt-9 flex justify-center"
             initial={{ opacity: 0, y: 24, scale: 0.96 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             transition={{ delay: 0.7, type: "spring", stiffness: 200, damping: 22 }}
@@ -305,9 +317,7 @@ function ResultsView() {
           transition={{ delay: 0.2, duration: 0.45, ease: EASE }}
           className="mb-8 flex flex-wrap items-center justify-between gap-3"
         >
-          <h1 className="text-xl font-bold tracking-tight sm:text-2xl">
-            Results for <span className="text-rose-deep">“{q}”</span>
-          </h1>
+          <h1 className="text-xl font-bold tracking-tight sm:text-2xl">Results for “{q}”</h1>
           <div className="md:hidden">
             <PincodeChip />
           </div>
