@@ -25,7 +25,10 @@ export class DbAlertStore implements AlertStore {
       .innerJoin(users, eq(users.id, priceWatches.userId))
       .innerJoin(
         wishlistItems,
-        and(eq(wishlistItems.userId, priceWatches.userId), eq(wishlistItems.productId, priceWatches.productId)),
+        and(
+          eq(wishlistItems.userId, priceWatches.userId),
+          eq(wishlistItems.productId, priceWatches.productId),
+        ),
       )
       .where(and(eq(users.emailVerified, true), isNotNull(users.email)));
     return rows.map((r) => ({
