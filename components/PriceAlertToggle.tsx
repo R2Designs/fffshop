@@ -70,6 +70,7 @@ export function PriceAlertToggle({ productId, title }: { productId: string; titl
             body: JSON.stringify({ productId }),
           });
       if (res.status === 401) set({ status: "signed-out", ids: new Set() });
+      // 409: the save hasn't reached the account yet; revert and let them retry.
       else if (!res.ok) set(prev);
     } catch {
       set(prev);
@@ -78,9 +79,8 @@ export function PriceAlertToggle({ productId, title }: { productId: string; titl
     }
   }
 
-  if (s.status === "signed-out") {
-    return <span className="text-muted-ink text-xs">Sign in to get price-drop emails</span>;
-  }
+  // Alerts need an account; signed-out visitors (or sites without accounts) see nothing.
+  if (s.status === "signed-out" || s.status === "error") return null;
 
   return (
     <motion.button

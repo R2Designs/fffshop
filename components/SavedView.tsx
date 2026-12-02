@@ -7,18 +7,20 @@ import { listSignature, publishShare, shareUrl, stopSharing, useMyShare } from "
 import type { SavedProduct } from "@/lib/savedProduct";
 import { useSaved, useSavedProducts } from "@/lib/wishlist";
 import { HeartIcon } from "./PageFrame";
+import { PriceAlertToggle } from "./PriceAlertToggle";
 import { ProductGrid } from "./ProductGrid";
 import { savedToProduct } from "./savedProduct";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 const noop = () => () => {};
 
-/**
- * Slot under each saved card for small per-item controls (the price-alert bell
- * mounts here). Returns nothing for now.
- */
-function SavedItemExtras(_props: { item: SavedProduct }) {
-  return null;
+/** Small per-item controls under each saved card: the price-alert bell (signed-in only). */
+function SavedItemExtras({ item }: { item: SavedProduct }) {
+  return (
+    <div className="mt-2 px-0.5">
+      <PriceAlertToggle productId={item.id} title={item.title} />
+    </div>
+  );
 }
 
 export function SavedView() {
