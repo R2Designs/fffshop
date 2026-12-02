@@ -87,6 +87,7 @@ app/
   (info)/about, privacy trust pages
   api/search/route.ts   GET ?q=&mode=&page=&pin= (uses lib/search.ts)
   api/trending/route.ts home-page shelf built from the same pipeline
+  api/picks/route.ts    "Picked for you" from a taste summary (GET ?c=&b=&t=&p=)
   api/pincode/route.ts  reverse-geocode, only after "Use my location"
   go/[id]/route.ts      outbound click → log → linkWrapper → 302
   api/alerts/…          price-alert settings (signed in) and one-click unsubscribe
@@ -106,7 +107,8 @@ lib/
   linkWrapper.ts        affiliate link conversion chain (Amazon tag → Cuelinks → plain)
   priceAlerts/          price-drop rules, provider lookup, daily run, Resend email, unsubscribe tokens
   cache.ts              in-memory LRU with TTL
-  taste.ts              local search/click history + taste profile
+  taste.ts              local search/click/heart history → taste summary
+  personalize.ts        taste wire format, personal scoring, "Picked for you" selection
   music/engine.ts       track crossfader + Tone.js lo-fi generator
 ```
 
@@ -118,6 +120,14 @@ paginated 24 at a time and cached in memory for 10 minutes. The response shape i
 **Modes.** _All_ shows three sections: La Sélection (premium), L’Essentiel (everyday) and Les Bonnes
 Affaires (budget). _Something Unique_ shows only premium items, ranked by curation score. _Budget_
 shows everything, cheapest first.
+
+**Personal picks.** The browser turns its local history (recent searches, clicks, hearts; clicks and
+hearts fade with a 30-day half-life) into a small taste summary: top categories, brands, tier lean and a
+typical price per category (`lib/taste.ts`). That summary, never the history, is sent as `c`, `b`, `t`, `p`
+params. `/api/picks` searches each favourite category and picks a varied shelf (category fit, brand, tier,
+price fit and quality, with repeats of the same brand or category marked down). `/api/search` uses the same
+summary to nudge the curated sections towards your brands and price; price-ordered sections never change.
+Personalised responses are `Cache-Control: private`. “Start fresh” on the home shelf clears the history.
 
 **Outbound clicks.** Tiles link to `/go/<id>?u=<url>` with `rel="noopener noreferrer sponsored"`. The
 route looks the product up (falling back to `u`, but only if it is a known retailer domain, so it can’t

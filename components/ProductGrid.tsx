@@ -19,6 +19,10 @@ type Props = {
   priorityFirst?: boolean;
   /** Optional content under each card. */
   renderFooter?: (p: Product) => React.ReactNode;
+  /** Per-product reason badges (personal picks). */
+  reasons?: Map<string, string>;
+  /** Shared-layout scope; give a second grid on the same page its own. */
+  layoutScope?: string;
 };
 
 /**
@@ -32,6 +36,8 @@ export function ProductGrid({
   hasPincode = false,
   priorityFirst,
   renderFooter,
+  reasons,
+  layoutScope,
 }: Props) {
   const saved = useSaved();
   return (
@@ -48,6 +54,8 @@ export function ProductGrid({
             lowest={markLowest && i === 0}
             priority={priorityFirst && i < 4}
             footer={renderFooter?.(p)}
+            reason={reasons?.get(p.id) || undefined}
+            layoutScope={layoutScope}
           />
         ))}
       </AnimatePresence>

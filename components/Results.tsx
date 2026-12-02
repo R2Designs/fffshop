@@ -2,7 +2,9 @@
 
 import { AnimatePresence, motion } from "framer-motion";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { tasteToParams } from "@/lib/personalize";
 import { usePincode } from "@/lib/pincode";
+import { buildTaste } from "@/lib/taste";
 import type { Mode, PagedSection, SearchResponse } from "@/lib/types";
 import { EmptyState, ErrorState } from "./EmptyState";
 import { ProductGrid } from "./ProductGrid";
@@ -22,6 +24,8 @@ type Loaded = {
   query: string;
   sections: PagedSection[];
   total: number;
+  /** Taste params the first page was ranked with; later pages reuse them so the order stays consistent. */
+  taste: Record<string, string>;
 };
 
 type State = { key: string; query: string; status: "error" } | ({ status: "ok" } & Loaded);
@@ -48,8 +52,8 @@ function appendPage(sections: PagedSection[], id: string, page: PagedSection | u
   });
 }
 
-function apiUrl(q: string, mode: Mode, pin: string | null, cursor?: string) {
-  const p = new URLSearchParams({ q, mode });
+function apiUrl(q: string, mode: Mode, pin: string | null, taste: Record<string, string>, cursor?: string) {
+  const p = new URLSearchParams({ q, mode, ...taste });
   if (pin) p.set("pin", pin);
   if (cursor) p.set("cursor", cursor);
   return `/api/search?${p}`;
@@ -142,11 +146,13 @@ export function Results({ q, mode }: { q: string; mode: Mode }) {
   useEffect(() => {
     if (!q) return;
     const ac = new AbortController();
-    fetch(apiUrl(q, mode, pin), { signal: ac.signal })
+    // Results lean towards this visitor's taste (summary only; history stays on the device).
+    const taste = tasteToParams(buildTaste());
+    fetch(apiUrl(q, mode, pin, taste), { signal: ac.signal })
       .then(async (res) => {
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = (await res.json()) as SearchResponse;
-        setState({ key, query: q, status: "ok", sections: data.sections, total: data.total });
+        setState({ key, query: q, status: "ok", sections: data.sections, total: data.total, taste });
       })
       .catch((err) => {
         if (ac.signal.aborted) return;
@@ -183,7 +189,7 @@ export function Results({ q, mode }: { q: string; mode: Mode }) {
         });
       setBusy("loading", auto);
       try {
-        const res = await fetch(apiUrl(q, mode, pin, section.nextCursor), { signal: ac.signal });
+        const res = await fetch(apiUrl(q, mode, pin, state.taste, section.nextCursor), { signal: ac.signal });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = (await res.json()) as SearchResponse;
         setState((s) =>

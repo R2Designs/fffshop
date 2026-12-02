@@ -88,6 +88,8 @@ export function parseClicks(v: unknown): ClickEvent[] {
       retailerId: o.retailerId,
       tier: o.tier as Tier,
       price: o.price,
+      ...(str(o.category, 100) ? { category: o.category } : {}),
+      ...(str(o.brand, 200) ? { brand: o.brand } : {}),
       ...(str(o.query, 200) ? { query: o.query } : {}),
       at: o.at,
     });
