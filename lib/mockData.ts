@@ -84,6 +84,10 @@ const SEED: Record<Category, Row[]> = {
     ["Halonix Study Lamp", "Halonix", 699, 999, "blinkit", 0.1],
     ["Portable LED Table Lamp", "Generic", 499, 799, "zepto", 0.1],
     ["Gojeeva Bubble Lamp, Butter Yellow", "Gojeeva", 899, 1499, "flipkart", 0.3],
+    // IKEA sample listings (prices are illustrative until a feed is connected)
+    ["IKEA FADO Table Lamp, White", "IKEA", 1990, 0, "ikea", 0.6],
+    ["IKEA TERTIAL Work Lamp, Dark Grey", "IKEA", 1490, 0, "ikea", 0.45],
+    ["IKEA LAMPAN Table Lamp, White", "IKEA", 399, 0, "ikea", 0.25],
   ],
   headphones: [
     ["Bang & Olufsen Beoplay H95", "Bang & Olufsen", 89990, 0, "tata-cliq-luxury", 0.95],
@@ -156,6 +160,9 @@ const SEED: Record<Category, Row[]> = {
     ["Handheld Milk Frother", "Generic", 299, 599, "meesho", 0.05],
     ["Moka Pot 6 Cup, Aluminium", "Generic", 699, 1199, "flipkart", 0.3],
     ["Inalsa Cafe Aroma 6 Cup", "Inalsa", 1499, 2195, "zepto", 0.15],
+    // IKEA sample listings (prices are illustrative until a feed is connected)
+    ["IKEA UPPHETTA Coffee/Tea Maker", "IKEA", 549, 0, "ikea", 0.35],
+    ["IKEA METALLISK Espresso Maker", "IKEA", 1490, 0, "ikea", 0.45],
   ],
 };
 
@@ -187,11 +194,11 @@ const PHOTOS: Record<Category, number> = {
   kettle: 16,
   sneakers: 15,
   perfume: 15,
-  "table-lamp": 15,
+  "table-lamp": 18,
   headphones: 15,
   "linen-shirt": 13,
   handbag: 14,
-  "coffee-maker": 15,
+  "coffee-maker": 17,
 };
 
 /** Round to a retail-looking price ending in 9 (e.g. 2,537 → 2,539). */

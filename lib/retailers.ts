@@ -132,6 +132,17 @@ export const RETAILERS: Retailer[] = [
     brandColor: "#F16521",
     searchUrl: (q) => `https://www.pepperfry.com/site_product/search?q=${enc(q)}`,
   },
+  {
+    id: "ikea",
+    name: "IKEA",
+    tier: "everyday",
+    homepage: "https://www.ikea.com/in/en/",
+    domains: ["ikea.com"],
+    monogram: "IK",
+    brandColor: "#0058A3",
+    // Affiliate: IKEA India is available through EarnKaro (no product API/feed yet).
+    searchUrl: (q) => `https://www.ikea.com/in/en/search/?q=${enc(q)}`,
+  },
 
   // ── Budget ──────────────────────────────────────────────────────────
   {

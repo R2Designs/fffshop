@@ -29,8 +29,8 @@ Other scripts:
 | `pnpm typecheck` | `tsc --noEmit`                |
 | `pnpm format`    | Prettier (with Tailwind sort) |
 
-With no API keys, Vista uses a built-in sample catalogue (~150 listings across 8 categories and 13
-stores) with real public-domain (CC0) category photos stored in `public/products/` (sources in
+With no API keys, Vista uses a built-in sample catalogue (~155 listings across 8 categories and 14
+stores, including sample IKEA items) with real public-domain (CC0) category photos stored in `public/products/` (sources in
 `public/products/CREDITS.md`), so everything works offline. They are generic photos per category, not the
 exact branded products; real listings will use images from the stores' APIs.
 
@@ -125,6 +125,7 @@ longer than 9 hours, because they expire after about 10).
 | Amazon Creators API    | Stub, disabled until keys exist. `AMAZON_ASSOCIATE_TAG` already tags outbound amazon.in links            |
 | Flipkart Affiliate API | Implemented against the documented response shape; verify field names once your account is approved      |
 | Affiliate feeds        | Stub (choose a network first)                                                                            |
+| IKEA India            | Sample listings only. IKEA has no public product API; its affiliate programme runs through EarnKaro (≈5%). Live IKEA data needs a feed from the network or IKEA |
 | Cuelinks links         | Uses the Link Kit redirect format; confirm it in your Cuelinks dashboard. The API-based links are a TODO |
 
 ## Ambient music
@@ -153,8 +154,8 @@ Search history, clicks, music settings and pincode live only in the visitor’s 
 1. Push this repository to GitHub, GitLab or Bitbucket.
 2. In Vercel: **Add New… → Project**, import the repo. Vercel detects Next.js and pnpm (from
    `packageManager` in `package.json`). No build settings need changing.
-3. Under **Settings → Environment Variables**, add at least `NEXT_PUBLIC_SITE_URL` (your production URL)
-   and any provider/affiliate keys you have.
+3. Under **Settings → Environment Variables**, add any provider/affiliate keys you have. The site URL
+   is picked up from Vercel automatically; set `NEXT_PUBLIC_SITE_URL` once you add a custom domain.
 4. Deploy. Later pushes to the default branch deploy automatically; pull requests get preview URLs.
 
 Or from the CLI:
