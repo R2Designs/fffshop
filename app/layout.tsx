@@ -38,6 +38,8 @@ export const metadata: Metadata = {
     type: "website",
   },
   twitter: { card: "summary_large_image" },
+  // Admitad (Mitgo) site ownership check.
+  verification: { other: { "mitgo-verification": "32de8b5b-4b44-4034-80fb-ed8392d639d8" } },
 };
 
 export const viewport: Viewport = {
