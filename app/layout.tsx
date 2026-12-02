@@ -25,21 +25,26 @@ const siteUrl = SITE_URL;
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "goshopp — search everything you can buy",
+    default: "goshopp: compare products across India's favourite stores",
     template: "%s · goshopp",
   },
   description:
-    "Everything you desire, at a glance: one search across India's favourite stores, from luxury to budget.",
+    "Search once and compare products from Amazon, Flipkart, Myntra, Croma, Tata CLiQ Luxury and more. Luxury, everyday and budget picks side by side.",
+  applicationName: "goshopp",
   openGraph: {
-    title: "goshopp — search everything you can buy",
-    description: "Everything you desire, at a glance.",
+    title: "goshopp: compare products across India's favourite stores",
+    description: "Everything you desire, at a glance. Luxury, everyday and budget picks side by side.",
     siteName: "goshopp",
     locale: "en_IN",
     type: "website",
   },
   twitter: { card: "summary_large_image" },
-  // Admitad (Mitgo) site ownership check.
-  verification: { other: { "mitgo-verification": "32de8b5b-4b44-4034-80fb-ed8392d639d8" } },
+  verification: {
+    // Set GOOGLE_SITE_VERIFICATION to verify in Google Search Console with a meta tag (DNS works too).
+    ...(process.env.GOOGLE_SITE_VERIFICATION ? { google: process.env.GOOGLE_SITE_VERIFICATION } : {}),
+    // Admitad (Mitgo) site ownership check.
+    other: { "mitgo-verification": "32de8b5b-4b44-4034-80fb-ed8392d639d8" },
+  },
 };
 
 export const viewport: Viewport = {
