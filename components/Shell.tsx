@@ -1,0 +1,149 @@
+"use client";
+
+import { AnimatePresence, LayoutGroup, motion, useIsPresent } from "framer-motion";
+import Link from "next/link";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { Suspense } from "react";
+import { Rooftops, Toile } from "./Background";
+import { Logo, LogoMark, Wordmark } from "./Logo";
+import { SearchBar } from "./SearchBar";
+
+const EASE = [0.22, 1, 0.36, 1] as const;
+
+/** Fade up-and-out used by the landing hero copy (350ms, Vista ease). */
+export const heroFade = {
+  initial: { opacity: 0, y: -24 },
+  animate: { opacity: 1, y: 0, transition: { duration: 0.45, ease: EASE } },
+  exit: { opacity: 0, y: -24, transition: { duration: 0.35, ease: EASE } },
+};
+
+const SUGGESTIONS = ["Kettle", "Sneakers", "Perfume", "Table lamp", "Headphones", "Linen shirt"];
+
+export function searchHref(q: string, mode = "all") {
+  return `/search?q=${encodeURIComponent(q)}&mode=${mode}`;
+}
+
+/* ───────────────────────── Landing ───────────────────────── */
+
+function Landing() {
+  const router = useRouter();
+  // While exiting, step out of the flow so the results don't get pushed down.
+  const present = useIsPresent();
+  const go = (q: string) => router.push(searchHref(q));
+
+  return (
+    <motion.main
+      id="main"
+      key="landing"
+      className={`flex flex-1 flex-col items-center px-4 pb-[24vh] pt-[14vh] sm:pt-[18vh] ${
+        present ? "" : "pointer-events-none absolute inset-x-0 top-0"
+      }`}
+      exit={{ opacity: 1 }}
+    >
+      <motion.div {...heroFade} className="flex flex-col items-center text-center">
+        <Logo size="lg" />
+        <h1 className="mt-8 font-serif text-[2.6rem] font-medium leading-[1.05] sm:text-6xl">
+          Search for your <em className="font-semibold">product</em>
+        </h1>
+        <p lang="fr" className="mt-4 font-serif text-xl italic text-ink/85 sm:text-2xl">
+          Tout ce que vous désirez, en un regard.
+        </p>
+        <p className="mt-1 text-sm text-muted-ink">Everything you desire, at a glance.</p>
+      </motion.div>
+
+      <div className="mt-10 flex w-full justify-center">
+        <SearchBar variant="hero" onSubmit={go} />
+      </div>
+
+      <motion.ul
+        {...heroFade}
+        aria-label="Suggestions"
+        className="mt-6 flex max-w-[720px] flex-wrap justify-center gap-2"
+      >
+        {SUGGESTIONS.map((s, i) => {
+          const tint = ["bg-blush", "bg-lavande", "bg-pistache", "bg-bleu-poudre", "bg-beurre", "bg-blush"][i];
+          return (
+            <li key={s}>
+              <button
+                type="button"
+                onClick={() => go(s)}
+                className={`${tint} rounded-full px-4 py-2 text-sm text-ink/90 shadow-sm transition-transform duration-300 hover:-translate-y-0.5`}
+              >
+                {s}
+              </button>
+            </li>
+          );
+        })}
+      </motion.ul>
+
+      <motion.div
+        {...heroFade}
+        className="pointer-events-none fixed inset-x-0 bottom-0 -z-10 h-[34vh] sm:h-[40vh]"
+      >
+        <Rooftops className="h-full opacity-15" />
+      </motion.div>
+    </motion.main>
+  );
+}
+
+/* ───────────────────────── Results (header + body) ───────────────────────── */
+
+function ResultsView() {
+  const router = useRouter();
+  const params = useSearchParams();
+  const q = params.get("q") ?? "";
+  const mode = params.get("mode") ?? "all";
+  const present = useIsPresent();
+
+  return (
+    <motion.div
+      key="results"
+      className={`flex flex-1 flex-col ${present ? "" : "pointer-events-none absolute inset-x-0 top-0"}`}
+      exit={{ opacity: 0, transition: { duration: 0.3 } }}
+    >
+      <Toile />
+      <header className="sticky top-0 z-40 border-b border-white/50 bg-creme/55 backdrop-blur-xl">
+        <div className="mx-auto flex max-w-[1600px] items-center gap-3 px-4 py-3 sm:gap-5 sm:px-6">
+          <motion.div
+            initial={{ opacity: 0, x: -12 }}
+            animate={{ opacity: 1, x: 0, transition: { delay: 0.15, duration: 0.4, ease: EASE } }}
+            exit={{ opacity: 0, transition: { duration: 0.2 } }}
+          >
+            <Link href="/" aria-label="Vista home" className="flex items-end gap-1.5 rounded-lg">
+              <LogoMark className="h-8 w-6" />
+              <Wordmark className="hidden text-2xl leading-none sm:inline" />
+            </Link>
+          </motion.div>
+          <SearchBar variant="header" defaultValue={q} onSubmit={(nq) => router.push(searchHref(nq, mode))} />
+        </div>
+      </header>
+      <main id="main" className="mx-auto w-full max-w-[1600px] flex-1 px-4 py-8 sm:px-6">
+        <p className="text-muted-ink">Results for “{q}” appear here (phase 4).</p>
+      </main>
+    </motion.div>
+  );
+}
+
+/**
+ * Persistent shell for "/" and "/search". Because it lives in a shared layout
+ * it stays mounted across navigation, so the search bar's shared layoutId can
+ * travel between the hero and the sticky header (and back on browser Back).
+ */
+export function Shell() {
+  const pathname = usePathname();
+  const isSearch = pathname.startsWith("/search");
+
+  return (
+    <LayoutGroup>
+      <AnimatePresence initial={false}>
+        {isSearch ? (
+          <Suspense key="results" fallback={null}>
+            <ResultsView />
+          </Suspense>
+        ) : (
+          <Landing key="landing" />
+        )}
+      </AnimatePresence>
+    </LayoutGroup>
+  );
+}
