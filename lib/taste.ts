@@ -1,4 +1,5 @@
-import { readJSON, writeJSON } from "./storage";
+import { useSyncExternalStore } from "react";
+import { readJSON, subscribeStorage, writeJSON } from "./storage";
 import type { Mode, Tier } from "./types";
 
 /**
@@ -80,4 +81,31 @@ export function defaultMode(profile = tasteProfile()): Mode {
   if (profile.premiumAffinity > 0.6) return "unique";
   if (profile.premiumAffinity < 0.3) return "budget";
   return "all";
+}
+
+/* ── React binding ────────────────────────────────────────────────────── */
+
+let lastRaw: string | null = null;
+let lastList: string[] = [];
+const EMPTY: string[] = [];
+
+/** Recent searches, kept in sync across components and tabs. */
+export function useRecentSearches(): string[] {
+  return useSyncExternalStore(
+    subscribeStorage,
+    () => {
+      let raw: string | null = null;
+      try {
+        raw = window.localStorage.getItem(SEARCHES_KEY);
+      } catch {
+        /* blocked */
+      }
+      if (raw !== lastRaw) {
+        lastRaw = raw;
+        lastList = getRecentSearches();
+      }
+      return lastList;
+    },
+    () => EMPTY,
+  );
 }

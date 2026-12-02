@@ -3,7 +3,8 @@
 import { AnimatePresence, LayoutGroup, motion, useIsPresent } from "framer-motion";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { Suspense } from "react";
+import { Suspense, useEffect } from "react";
+import { clearRecentSearches, defaultMode, recordSearch, useRecentSearches } from "@/lib/taste";
 import { Rooftops, Toile } from "./Background";
 import { Logo, LogoMark, Wordmark } from "./Logo";
 import { isMode, type Mode } from "@/lib/types";
@@ -33,7 +34,9 @@ function Landing() {
   const router = useRouter();
   // While exiting, step out of the flow so the results don't get pushed down.
   const present = useIsPresent();
-  const go = (q: string) => router.push(searchHref(q));
+  const recent = useRecentSearches();
+  // New searches open on the tab that suits this visitor's taste profile.
+  const go = (q: string) => router.push(searchHref(q, defaultMode()));
 
   return (
     <motion.main
@@ -80,6 +83,38 @@ function Landing() {
         })}
       </motion.ul>
 
+      {recent.length > 0 && (
+        <motion.div {...heroFade} className="mt-8 flex max-w-[720px] flex-col items-center gap-2">
+          <div className="flex items-center gap-3">
+            <h2 className="font-serif text-lg italic text-ink/85">Recent searches</h2>
+            <button
+              type="button"
+              onClick={clearRecentSearches}
+              className="rounded text-xs text-muted-ink underline-offset-2 hover:underline"
+            >
+              Clear
+            </button>
+          </div>
+          <ul className="flex flex-wrap justify-center gap-2">
+            {recent.slice(0, 8).map((s) => (
+              <li key={s}>
+                <button
+                  type="button"
+                  onClick={() => go(s)}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-lavande bg-white/55 px-3.5 py-1.5 text-sm text-ink/90 backdrop-blur-md transition-transform duration-300 hover:-translate-y-0.5"
+                >
+                  <svg aria-hidden viewBox="0 0 24 24" className="h-3.5 w-3.5 text-muted-ink" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round">
+                    <circle cx="12" cy="12" r="8" />
+                    <path d="M12 8v4l2.5 2" />
+                  </svg>
+                  {s}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </motion.div>
+      )}
+
       <motion.div
         {...heroFade}
         className="pointer-events-none fixed inset-x-0 bottom-0 -z-10 h-[34vh] sm:h-[40vh]"
@@ -99,6 +134,11 @@ function ResultsView() {
   const modeParam = params.get("mode");
   const mode: Mode = isMode(modeParam) ? modeParam : "all";
   const present = useIsPresent();
+
+  // Remember every query that reaches the results page (typed, chip or shared link).
+  useEffect(() => {
+    if (q) recordSearch(q);
+  }, [q]);
 
   return (
     <motion.div
