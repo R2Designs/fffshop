@@ -3,7 +3,7 @@
 > _Tout ce que vous désirez, en un regard._ Everything you desire, at a glance.
 
 Vista is a product search for India: type “kettle” and see options from luxury, everyday/quick-commerce
-and budget stores in one calm, pastel, Parisian-boutique-style page. Clicking a product opens it on the
+and budget stores in one clean, photo-first page with pastel accents and lots of motion. Clicking a product opens it on the
 store’s own site; Vista never handles checkout.
 
 Built with Next.js (App Router) + TypeScript (strict), Tailwind CSS v4, Framer Motion and Tone.js.
@@ -53,16 +53,19 @@ See [`.env.example`](.env.example). All are optional.
 app/
   (main)/layout.tsx     persistent <Shell> for "/" and "/search" (enables the shared-layout transition)
   (info)/about, privacy trust pages
-  api/search/route.ts   fan-out search: GET ?q=&mode=&page=&pin=
+  api/search/route.ts   GET ?q=&mode=&page=&pin= (uses lib/search.ts)
+  api/trending/route.ts home-page shelf built from the same pipeline
   api/pincode/route.ts  reverse-geocode, only after "Use my location"
   go/[id]/route.ts      outbound click → log → linkWrapper → 302
   ph/[file]/route.ts    pastel SVG placeholder images for the mock catalogue
-components/             SearchBar, ModeTabs, ProductGrid, ProductTile, PriceTag, MusicPlayer,
-                        Logo, Background, SkeletonGrid, EmptyState, PincodeChip, Shell, Results
+components/             SearchBar (segmented pill), CategoryBar, ModeTabs, ProductGrid, ProductCard,
+                        PriceTag, MusicPlayer, Logo, SkeletonGrid, EmptyState, PincodeChip, Shell, Results
 lib/
   types.ts              Product, SearchProvider, Mode…
   retailers.ts          store registry (tier, domains, quick-commerce flag, colours)
   providers/            mock, amazonCreators, flipkart, affiliateFeed
+  search.ts             provider fan-out, validation, dedupe, 10-min cache
+  wishlist.ts           saved (hearted) products in localStorage
   ranking.ts            dedupe (same brand + similar title → cheapest), per-mode sections, paging
   linkWrapper.ts        affiliate link conversion chain (Amazon tag → Cuelinks → plain)
   cache.ts              in-memory LRU with TTL

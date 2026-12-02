@@ -8,15 +8,18 @@ import { EmptyState, ErrorState } from "./EmptyState";
 import { ProductGrid } from "./ProductGrid";
 import { SkeletonGrid } from "./SkeletonGrid";
 
+const EASE = [0.22, 1, 0.36, 1] as const;
+
 type Loaded = {
   key: string;
+  query: string;
   sections: ResultSection[];
   total: number;
   hasMore: boolean;
   page: number;
 };
 
-type State = { key: string; status: "error" } | ({ status: "ok" } & Loaded);
+type State = { key: string; query: string; status: "error" } | ({ status: "ok" } & Loaded);
 
 /** Append page N's sections onto what we have, merging sections that continue. */
 function mergeSections(prev: ResultSection[], next: ResultSection[]): ResultSection[] {
@@ -35,7 +38,11 @@ function apiUrl(q: string, mode: Mode, page: number, pin: string | null) {
   return `/api/search?${p}`;
 }
 
-/** Fetches and renders results for (q, mode, pincode), with paging and states. */
+/**
+ * Fetches and renders results for (q, mode, pincode), with paging and states.
+ * When only the mode changes, the current cards stay on screen and glide into
+ * their new order (shared layout ids) instead of flashing a skeleton.
+ */
 export function Results({ q, mode }: { q: string; mode: Mode }) {
   const pin = usePincode();
   const key = `${q}|${mode}|${pin ?? ""}`;
@@ -45,6 +52,8 @@ export function Results({ q, mode }: { q: string; mode: Mode }) {
 
   // Loading is derived: the last result belongs to a different key (no sync setState in effects).
   const loading = !state || state.key !== key;
+  // Same query, different mode/pincode: keep showing the old cards while we fetch.
+  const reshuffling = loading && state?.status === "ok" && state.query === q;
 
   useEffect(() => {
     if (!q) return;
@@ -55,6 +64,7 @@ export function Results({ q, mode }: { q: string; mode: Mode }) {
         const data = (await res.json()) as SearchResponse;
         setState({
           key,
+          query: q,
           status: "ok",
           sections: data.sections,
           total: data.total,
@@ -65,7 +75,7 @@ export function Results({ q, mode }: { q: string; mode: Mode }) {
       .catch((err) => {
         if (ac.signal.aborted) return;
         console.warn("[vista] search failed", err);
-        setState({ key, status: "error" });
+        setState({ key, query: q, status: "error" });
       });
     return () => ac.abort();
     // `retry` re-runs the same request.
@@ -106,63 +116,82 @@ export function Results({ q, mode }: { q: string; mode: Mode }) {
           : `Showing ${shown} of ${state.total} results for ${q}.`
         : "";
 
+  let body: React.ReactNode;
+  let bodyKey: string;
+  if (loading && !reshuffling) {
+    bodyKey = "loading";
+    body = <SkeletonGrid />;
+  } else if (state?.status === "error") {
+    bodyKey = "error";
+    body = <ErrorState onRetry={() => setRetry((n) => n + 1)} />;
+  } else if (state?.status === "ok" && state.total === 0) {
+    bodyKey = "empty";
+    body = <EmptyState query={q} />;
+  } else if (state?.status === "ok") {
+    bodyKey = `ok-${state.query}`;
+    body = (
+      <div className={`space-y-14 transition-opacity duration-300 ${reshuffling ? "opacity-60" : ""}`}>
+        {state.sections.map((s) => (
+          <motion.section
+            key={s.id}
+            layout="position"
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.45, ease: EASE }}
+            aria-labelledby={`sec-${s.id}`}
+          >
+            <div className="mb-5 flex items-baseline justify-between gap-4">
+              <h2 id={`sec-${s.id}`} className="text-xl font-bold tracking-tight sm:text-[22px]">
+                {s.title}
+              </h2>
+              <span className="text-muted-ink text-sm">{s.products.length} items</span>
+            </div>
+            <ProductGrid
+              products={s.products}
+              query={q}
+              markLowest={mode === "budget" && s.id === "budget"}
+              hasPincode={Boolean(pin)}
+              priorityFirst={s === state.sections[0]}
+            />
+          </motion.section>
+        ))}
+
+        {state.hasMore && (
+          <div className="flex justify-center">
+            <motion.button
+              type="button"
+              onClick={showMore}
+              disabled={loadingMore}
+              whileHover={{ y: -2 }}
+              whileTap={{ scale: 0.96 }}
+              className="border-ink rounded-xl border px-6 py-3 text-sm font-semibold disabled:opacity-60"
+            >
+              {loadingMore ? "Loading more…" : "Show more"}
+            </motion.button>
+          </div>
+        )}
+      </div>
+    );
+  } else {
+    bodyKey = "none";
+    body = null;
+  }
+
   return (
     <section id="results" role="tabpanel" aria-labelledby={`tab-${mode}`} aria-busy={loading}>
       <p aria-live="polite" className="sr-only">
         {announcement}
       </p>
-
       <AnimatePresence mode="wait" initial={false}>
-        {loading ? (
-          <motion.div key="loading" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-            <SkeletonGrid />
-          </motion.div>
-        ) : state?.status === "error" ? (
-          <motion.div key="error" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-            <ErrorState onRetry={() => setRetry((n) => n + 1)} />
-          </motion.div>
-        ) : state && state.total === 0 ? (
-          <motion.div key="empty" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-            <EmptyState query={q} />
-          </motion.div>
-        ) : state ? (
-          <motion.div
-            key={`ok-${key}`}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="space-y-12"
-          >
-            {state.sections.map((s, si) => (
-              <div key={s.id}>
-                <div className="mb-5 flex items-baseline justify-between gap-4">
-                  <h2 className="font-serif text-3xl font-medium italic sm:text-4xl">{s.title}</h2>
-                  <span className="text-muted-ink hidden text-sm sm:inline">{s.products.length} shown</span>
-                </div>
-                <ProductGrid
-                  products={s.products}
-                  query={q}
-                  hero={si === 0}
-                  markLowest={mode === "budget" && si === 0}
-                  hasPincode={Boolean(pin)}
-                />
-              </div>
-            ))}
-
-            {state.hasMore && (
-              <div className="flex justify-center">
-                <button
-                  type="button"
-                  onClick={showMore}
-                  disabled={loadingMore}
-                  className="border-lavande rounded-full border bg-white/60 px-6 py-2.5 text-sm font-medium backdrop-blur-md transition hover:-translate-y-0.5 hover:bg-white disabled:opacity-60"
-                >
-                  {loadingMore ? "Bringing more…" : "Show more"}
-                </button>
-              </div>
-            )}
-          </motion.div>
-        ) : null}
+        <motion.div
+          key={bodyKey}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.25 }}
+        >
+          {body}
+        </motion.div>
       </AnimatePresence>
     </section>
   );

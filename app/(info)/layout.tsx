@@ -1,29 +1,26 @@
 import Link from "next/link";
-import { Toile } from "@/components/Background";
-import { LogoMark, Wordmark } from "@/components/Logo";
+import { Logo } from "@/components/Logo";
 
 /** Shared frame for the trust pages (/about, /privacy). */
 export default function InfoLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex flex-1 flex-col">
-      <Toile />
-      <header className="mx-auto flex w-full max-w-3xl items-center justify-between px-5 pt-8">
-        <Link href="/" aria-label="Vista home" className="flex items-end gap-1.5 rounded-lg">
-          <LogoMark className="h-9 w-7" />
-          <Wordmark className="text-3xl leading-none" />
-        </Link>
-        <Link
-          href="/"
-          className="border-lavande rounded-full border bg-white/55 px-4 py-1.5 text-sm backdrop-blur-md hover:bg-white/80"
-        >
-          Back to search
-        </Link>
+      <header className="sticky top-0 z-40 bg-white/90 shadow-[0_1px_0_#ebebeb] backdrop-blur-xl">
+        <div className="mx-auto flex h-[72px] max-w-[1760px] items-center justify-between px-4 sm:px-6 lg:h-20 lg:px-10">
+          <Link href="/" aria-label="Vista home" className="rounded-xl">
+            <Logo size="sm" />
+          </Link>
+          <Link href="/" className="hover:bg-soft rounded-full px-4 py-2.5 text-sm font-semibold">
+            Back to search
+          </Link>
+        </div>
       </header>
+      <div aria-hidden className="vista-gradient h-40 opacity-60 sm:h-52" />
       <main
         id="main"
-        className="[&_a]:decoration-rose mx-auto mt-10 w-full max-w-3xl px-5 [&_a]:underline [&_a]:underline-offset-4 [&_h1]:font-serif [&_h1]:text-5xl [&_h1]:font-medium [&_h1]:italic [&_h2]:mt-10 [&_h2]:font-serif [&_h2]:text-3xl [&_h2]:font-medium [&_li]:mt-2 [&_p]:mt-4 [&_p]:leading-relaxed [&_ul]:mt-4 [&_ul]:list-disc [&_ul]:pl-6"
+        className="relative mx-auto -mt-24 w-full max-w-3xl px-4 sm:-mt-32 sm:px-6 [&_a]:font-semibold [&_a]:underline [&_a]:underline-offset-4 [&_h1]:text-4xl [&_h1]:font-extrabold [&_h1]:tracking-tight sm:[&_h1]:text-5xl [&_h2]:mt-10 [&_h2]:text-2xl [&_h2]:font-bold [&_h2]:tracking-tight [&_li]:mt-2 [&_p]:mt-4 [&_p]:leading-relaxed [&_ul]:mt-4 [&_ul]:list-disc [&_ul]:pl-6"
       >
-        <article className="rounded-[32px] border border-white/70 bg-white/55 p-7 shadow-[0_24px_60px_-30px_rgba(46,42,51,0.35)] backdrop-blur-xl sm:p-12">
+        <article className="border-line rounded-[28px] border bg-white p-7 shadow-[0_16px_48px_-20px_rgba(0,0,0,0.2)] sm:p-12">
           {children}
         </article>
       </main>

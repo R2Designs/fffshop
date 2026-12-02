@@ -38,7 +38,7 @@ export function rank(products: Product[], mode: Mode): ResultSection[] {
     return [
       {
         id: "unique",
-        title: "Pièces Uniques",
+        title: "Something unique",
         products: [...premium].sort((a, b) => score(b) - score(a) || b.price - a.price),
       },
     ];
@@ -48,7 +48,7 @@ export function rank(products: Product[], mode: Mode): ResultSection[] {
     return [
       {
         id: "budget",
-        title: "Du moins cher au plus cher",
+        title: "Lowest price first",
         products: [...products].sort((a, b) => a.price - b.price),
       },
     ];
@@ -58,19 +58,19 @@ export function rank(products: Product[], mode: Mode): ResultSection[] {
   return [
     {
       id: "premium",
-      title: "La Sélection",
+      title: "Something special",
       products: [...premium].sort((a, b) => score(b) - score(a) || b.price - a.price),
     },
     {
       id: "everyday",
-      title: "L'Essentiel",
+      title: "Everyday picks",
       products: products
         .filter((p) => p.tier === "everyday")
         .sort((a, b) => score(b) - score(a) || a.price - b.price),
     },
     {
       id: "budget",
-      title: "Les Bonnes Affaires",
+      title: "Best deals",
       products: products.filter((p) => p.tier === "budget").sort((a, b) => a.price - b.price),
     },
   ].filter((s) => s.products.length > 0);

@@ -155,7 +155,7 @@ export function MusicPlayer() {
             initial={{ opacity: 0, y: 6 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 6 }}
-            className="text-muted-ink rounded-full bg-white/70 px-3 py-1 text-xs shadow-sm backdrop-blur-md"
+            className="vista-gradient text-ink rounded-full px-3.5 py-1.5 text-xs font-semibold shadow-md"
           >
             ♪ Tap for ambience
           </motion.button>
@@ -164,7 +164,7 @@ export function MusicPlayer() {
 
       <motion.div
         layout
-        className="flex items-center gap-2 rounded-full border border-white/70 bg-white/60 py-1.5 pr-2 pl-1.5 shadow-[0_12px_36px_-14px_rgba(46,42,51,0.35)] backdrop-blur-xl"
+        className="border-line flex items-center gap-2 rounded-full border bg-white py-1.5 pr-2 pl-1.5 shadow-[0_10px_30px_-10px_rgba(0,0,0,0.25)]"
         transition={{ type: "spring", stiffness: 400, damping: 34 }}
         animate={{ scale: expanded ? 1.03 : 1 }}
       >
@@ -181,12 +181,12 @@ export function MusicPlayer() {
             viewBox="0 0 36 36"
             className={`absolute inset-0 h-9 w-9 ${playing ? "vista-spin" : ""}`}
           >
-            <circle cx="18" cy="18" r="17" fill="#2E2A33" />
+            <circle cx="18" cy="18" r="17" fill="#222222" />
             <circle cx="18" cy="18" r="13" fill="none" stroke="#4A4452" strokeWidth="0.6" />
             <circle cx="18" cy="18" r="10" fill="none" stroke="#4A4452" strokeWidth="0.6" />
-            <circle cx="18" cy="18" r="6.5" fill="#E8A9A9" />
+            <circle cx="18" cy="18" r="6.5" fill="#EEA7B0" />
             <path d="M18 11.5a6.5 6.5 0 0 1 6.5 6.5" stroke="#F6D6D6" strokeWidth="1.2" fill="none" />
-            <circle cx="18" cy="18" r="1.2" fill="#2E2A33" />
+            <circle cx="18" cy="18" r="1.2" fill="#222222" />
           </svg>
           <span className="text-ink relative grid h-5 w-5 place-items-center rounded-full bg-white/85">
             {playing ? (
@@ -203,7 +203,7 @@ export function MusicPlayer() {
         </button>
 
         <div className="hidden min-w-0 flex-col sm:flex">
-          <span className="text-ink max-w-[9.5rem] truncate text-xs font-medium">{title}</span>
+          <span className="text-ink max-w-[9.5rem] truncate text-xs font-semibold">{title}</span>
           <span className="text-muted-ink text-[10px]">
             {playing ? (prefs.muted ? "Muted" : "Now playing") : "Paused"}
           </span>
@@ -236,7 +236,7 @@ export function MusicPlayer() {
           onClick={toggleMute}
           aria-label={prefs.muted ? "Unmute" : "Mute"}
           aria-pressed={prefs.muted}
-          className="text-ink/80 grid h-8 w-8 place-items-center rounded-full hover:bg-white/70"
+          className="text-ink/80 hover:bg-soft grid h-8 w-8 place-items-center rounded-full"
         >
           <svg
             aria-hidden

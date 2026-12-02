@@ -1,45 +1,53 @@
 @import "tailwindcss";
 
-/* ───────────────────────── Vista design tokens ───────────────────────── */
+/* ───────────────────────── Vista design tokens ─────────────────────────
+   Clean, white, photo-first layout with pastel accents. */
 :root {
-  --creme: #fbf7f1; /* background */
+  --bg: #ffffff;
+  --soft: #f7f7f7; /* subtle panels */
+  --line: #ebebeb; /* hairlines */
+  --ink: #222222; /* text */
+  --muted-ink: #6a6a6a; /* secondary text, 5.3:1 on white */
+
+  /* Pastel accents */
   --blush: #f6d6d6;
-  --rose: #e8a9a9; /* accent */
+  --rose: #e8a9a9;
+  --rose-deep: #d9707f; /* logo + large accents only (3.2:1 on white) */
   --lavande: #dcd3f0;
   --pistache: #d5e6d3;
   --bleu-poudre: #cfe1f2;
   --beurre: #f8ebc4;
-  --ink: #2e2a33; /* text */
-  --muted: #8a8193; /* decorative only: 3.4:1 on creme, too light for small text */
-  --muted-ink: #685f72; /* AA-safe muted text (5.2:1 on creme) */
+  --creme: #fbf7f1;
+
   --ease-vista: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @theme inline {
-  --color-creme: var(--creme);
+  --color-bg: var(--bg);
+  --color-soft: var(--soft);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-muted-ink: var(--muted-ink);
   --color-blush: var(--blush);
   --color-rose: var(--rose);
+  --color-rose-deep: var(--rose-deep);
   --color-lavande: var(--lavande);
   --color-pistache: var(--pistache);
   --color-bleu-poudre: var(--bleu-poudre);
   --color-beurre: var(--beurre);
-  --color-ink: var(--ink);
-  --color-muted: var(--muted);
-  --color-muted-ink: var(--muted-ink);
-  --font-serif: var(--font-cormorant), "Cormorant Garamond", Georgia, serif;
-  --font-sans: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
+  --color-creme: var(--creme);
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
   --ease-vista: cubic-bezier(0.22, 1, 0.36, 1);
-  --radius-tile: 24px;
 }
 
 html {
-  background: var(--creme);
+  background: var(--bg);
   color: var(--ink);
   -webkit-tap-highlight-color: transparent;
 }
 
 body {
-  background: var(--creme);
+  background: var(--bg);
   color: var(--ink);
   font-family: var(--font-sans);
 }
@@ -49,56 +57,66 @@ body {
   color: var(--ink);
 }
 
-/* Rose focus ring with a thin ink halo so it still reads at 3:1 on creme. */
 :focus-visible {
-  outline: 3px solid var(--rose);
+  outline: 2px solid var(--ink);
   outline-offset: 3px;
-  box-shadow: 0 0 0 1.5px var(--ink);
+  border-radius: 12px;
 }
 
-/* ───────────────────────── Background blobs ───────────────────────── */
-@keyframes vista-drift-a {
+/* Hide scrollbars on horizontal rails (still scrollable). */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* ───────────────────────── Pastel gradients ───────────────────────── */
+@keyframes vista-gradient {
+  0%,
+  100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+}
+.vista-gradient {
+  background-image: linear-gradient(
+    120deg,
+    var(--blush),
+    var(--lavande),
+    var(--bleu-poudre),
+    var(--pistache),
+    var(--beurre),
+    var(--blush)
+  );
+  background-size: 300% 300%;
+  animation: vista-gradient 14s ease-in-out infinite;
+}
+.vista-button {
+  background-image: linear-gradient(135deg, #eea7b0, #c9b8ee);
+}
+
+/* ───────────────────────── Floating pastel orbs (hero) ───────────────────────── */
+@keyframes vista-float {
   0%,
   100% {
     transform: translate3d(0, 0, 0) scale(1);
   }
-  50% {
-    transform: translate3d(12vw, 8vh, 0) scale(1.15);
+  33% {
+    transform: translate3d(30px, -24px, 0) scale(1.08);
+  }
+  66% {
+    transform: translate3d(-24px, 18px, 0) scale(0.95);
   }
 }
-@keyframes vista-drift-b {
-  0%,
-  100% {
-    transform: translate3d(0, 0, 0) scale(1.1);
-  }
-  50% {
-    transform: translate3d(-10vw, -6vh, 0) scale(0.9);
-  }
-}
-@keyframes vista-drift-c {
-  0%,
-  100% {
-    transform: translate3d(0, 0, 0) scale(0.95);
-  }
-  50% {
-    transform: translate3d(6vw, -10vh, 0) scale(1.2);
-  }
-}
-.vista-blob {
+.vista-orb {
   position: absolute;
   border-radius: 9999px;
-  filter: blur(70px);
-  opacity: 0.55;
-  will-change: transform;
-}
-.vista-blob-a {
-  animation: vista-drift-a 26s var(--ease-vista) infinite;
-}
-.vista-blob-b {
-  animation: vista-drift-b 22s var(--ease-vista) infinite;
-}
-.vista-blob-c {
-  animation: vista-drift-c 30s var(--ease-vista) infinite;
+  filter: blur(40px);
+  opacity: 0.75;
+  animation: vista-float 12s ease-in-out infinite;
 }
 
 /* ───────────────────────── Skeleton shimmer ───────────────────────── */
@@ -111,16 +129,9 @@ body {
   }
 }
 .vista-shimmer {
-  background: linear-gradient(
-    100deg,
-    var(--blush) 20%,
-    var(--lavande) 40%,
-    var(--bleu-poudre) 55%,
-    var(--blush) 80%
-  );
+  background: linear-gradient(100deg, #f2f2f2 20%, #fbf3f6 40%, #f1eefa 55%, #f2f2f2 80%);
   background-size: 200% 100%;
-  animation: vista-shimmer 2.2s linear infinite;
-  opacity: 0.6;
+  animation: vista-shimmer 1.4s linear infinite;
 }
 
 /* ───────────────────────── Vinyl spin ───────────────────────── */
@@ -133,18 +144,11 @@ body {
   animation: vista-spin 4s linear infinite;
 }
 
-/* Café-awning stripes used by the active mode pill */
-.vista-awning {
-  background-image: repeating-linear-gradient(90deg, var(--blush) 0 10px, var(--creme) 10px 20px);
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .vista-blob,
+  .vista-gradient,
+  .vista-orb,
   .vista-shimmer,
   .vista-spin {
     animation: none !important;
-  }
-  html {
-    scroll-behavior: auto;
   }
 }

@@ -4,16 +4,15 @@ import { motion } from "framer-motion";
 import { useRef } from "react";
 import type { Mode } from "@/lib/types";
 
-const TABS: { id: Mode; label: string }[] = [
-  { id: "all", label: "All" },
-  { id: "unique", label: "Something Unique" },
-  { id: "budget", label: "Budget" },
+const TABS: { id: Mode; label: string; tint: string }[] = [
+  { id: "all", label: "All", tint: "#DCD3F0" },
+  { id: "unique", label: "Something Unique", tint: "#F6D6D6" },
+  { id: "budget", label: "Budget", tint: "#D5E6D3" },
 ];
 
 /**
- * Segmented switcher styled like a café awning: the active pill has thin
- * pastel stripes and slides between tabs via a shared layoutId.
- * Full tab keyboard pattern: arrows/Home/End move and activate.
+ * Segmented mode switcher. A pastel pill slides between tabs (shared
+ * layoutId) and changes colour per mode. Full tab keyboard pattern.
  */
 export function ModeTabs({ mode, onChange }: { mode: Mode; onChange: (m: Mode) => void }) {
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
@@ -34,7 +33,7 @@ export function ModeTabs({ mode, onChange }: { mode: Mode; onChange: (m: Mode) =
     <div
       role="tablist"
       aria-label="Shopping mode"
-      className="border-lavande relative inline-flex shrink-0 rounded-full border bg-white/55 p-1 backdrop-blur-md"
+      className="bg-soft relative inline-flex shrink-0 rounded-full p-1"
     >
       {TABS.map((t, i) => {
         const active = t.id === mode;
@@ -51,16 +50,18 @@ export function ModeTabs({ mode, onChange }: { mode: Mode; onChange: (m: Mode) =
             tabIndex={active ? 0 : -1}
             onClick={() => onChange(t.id)}
             onKeyDown={(e) => onKeyDown(e, i)}
-            className={`relative rounded-full px-3 py-1.5 text-[13px] whitespace-nowrap transition-colors sm:px-4 sm:text-sm ${
-              active ? "text-ink font-semibold" : "text-muted-ink hover:text-ink"
+            className={`relative rounded-full px-3.5 py-2 text-[13px] font-semibold whitespace-nowrap transition-colors sm:px-4 sm:text-sm ${
+              active ? "text-ink" : "text-muted-ink hover:text-ink"
             }`}
           >
             {active && (
               <motion.span
                 layoutId="mode-pill"
                 aria-hidden
-                className="vista-awning border-rose/60 absolute inset-0 rounded-full border shadow-[0_4px_14px_-6px_rgba(232,169,169,0.8)]"
-                transition={{ type: "spring", stiffness: 380, damping: 32 }}
+                className="absolute inset-0 rounded-full shadow-[0_2px_10px_-2px_rgba(0,0,0,0.15)]"
+                initial={false}
+                animate={{ backgroundColor: t.tint }}
+                transition={{ type: "spring", stiffness: 420, damping: 32 }}
               />
             )}
             <span className="relative">{t.label}</span>

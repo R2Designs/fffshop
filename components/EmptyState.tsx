@@ -44,7 +44,7 @@ export function EmptyState({ query }: { query: string }) {
   return (
     <div className="flex flex-col items-center py-16 text-center">
       <EmptyShopWindow />
-      <h2 className="mt-6 font-serif text-3xl">Nothing here yet. Try another word?</h2>
+      <h2 className="mt-6 text-2xl font-bold">Nothing here yet. Try another word?</h2>
       <p className="text-muted-ink mt-2">
         We couldn’t find “{query}” in the shops we visit. Try something simpler, like “kettle” or “perfume”.
       </p>
@@ -55,12 +55,12 @@ export function EmptyState({ query }: { query: string }) {
 export function ErrorState({ onRetry }: { onRetry: () => void }) {
   return (
     <div role="alert" className="flex flex-col items-center py-16 text-center">
-      <h2 className="font-serif text-3xl">Oh là là, the shops aren’t answering.</h2>
+      <h2 className="text-2xl font-bold">Oh là là, the shops aren’t answering.</h2>
       <p className="text-muted-ink mt-2">It’s probably a hiccup on our side. Shall we try again?</p>
       <button
         type="button"
         onClick={onRetry}
-        className="bg-rose text-ink mt-6 rounded-full px-6 py-2.5 font-medium shadow-[0_8px_22px_-10px_rgba(232,169,169,0.9)] transition-transform hover:-translate-y-0.5"
+        className="vista-button text-ink mt-6 rounded-full px-6 py-2.5 font-medium shadow-[0_8px_22px_-10px_rgba(232,169,169,0.9)] transition-transform hover:-translate-y-0.5"
       >
         Try again
       </button>

@@ -1,42 +1,52 @@
 "use client";
 
+import { AnimatePresence } from "framer-motion";
 import { getRetailer } from "@/lib/retailers";
 import type { Product } from "@/lib/types";
-import { ProductTile } from "./ProductTile";
-import { GRID_CLASS, SIZE_CLASS, tileLayout } from "./tileLayout";
+import { useSaved } from "@/lib/wishlist";
+import { ProductCard } from "./ProductCard";
+
+export const GRID_CLASS =
+  "grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6 sm:gap-x-6 sm:gap-y-10";
 
 type Props = {
   products: Product[];
   query: string;
-  /** Give the first tile the 2×2 hero treatment. */
-  hero: boolean;
-  /** Mark the first tile "Lowest price" (Budget mode). */
-  markLowest: boolean;
-  /** A pincode is set, so quick-commerce tiles get "Near you". */
-  hasPincode: boolean;
+  /** Mark the first card "Lowest price" (Budget mode). */
+  markLowest?: boolean;
+  /** A pincode is set, so quick-commerce cards get "Near you". */
+  hasPincode?: boolean;
+  priorityFirst?: boolean;
 };
 
-/** Dribbble-style bento grid with a deliberate size/shape rhythm. */
-export function ProductGrid({ products, query, hero, markLowest, hasPincode }: Props) {
+/**
+ * Uniform listing grid. Cards are keyed by product id and use layout
+ * animation, so switching modes visibly reshuffles shared cards into place.
+ */
+export function ProductGrid({
+  products,
+  query,
+  markLowest = false,
+  hasPincode = false,
+  priorityFirst,
+}: Props) {
+  const saved = useSaved();
   return (
     <ul className={GRID_CLASS} role="list">
-      {products.map((p, i) => {
-        const { size, shape } = tileLayout(i, hero);
-        return (
-          <li key={p.id} className={`flex min-w-0 ${SIZE_CLASS[size]}`}>
-            <ProductTile
-              product={p}
-              index={i}
-              size={size}
-              shape={shape}
-              query={query}
-              nearYou={hasPincode && Boolean(getRetailer(p.retailerId)?.quickCommerce)}
-              lowest={markLowest && i === 0}
-              priority={hero && i === 0}
-            />
-          </li>
-        );
-      })}
+      <AnimatePresence mode="popLayout" initial={true}>
+        {products.map((p, i) => (
+          <ProductCard
+            key={p.id}
+            product={p}
+            index={i}
+            query={query}
+            saved={saved.has(p.id)}
+            nearYou={hasPincode && Boolean(getRetailer(p.retailerId)?.quickCommerce)}
+            lowest={markLowest && i === 0}
+            priority={priorityFirst && i < 4}
+          />
+        ))}
+      </AnimatePresence>
     </ul>
   );
 }

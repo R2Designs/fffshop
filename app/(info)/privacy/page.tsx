@@ -10,9 +10,6 @@ const contactEmail = process.env.NEXT_PUBLIC_CONTACT_EMAIL;
 export default function PrivacyPage() {
   return (
     <>
-      <p lang="fr" className="text-muted-ink !mt-0 font-serif text-xl italic">
-        Confidentialité
-      </p>
       <h1>Privacy</h1>
       <p>The short version: Vista has no accounts, and the little it remembers stays in your own browser.</p>
 
@@ -25,6 +22,9 @@ export default function PrivacyPage() {
         <li>
           <strong>The products you click</strong> (product, store, price tier and time). Vista uses these to
           pick which tab to open first, for example “Budget” if you mostly choose bargains.
+        </li>
+        <li>
+          <strong>Products you save</strong> with the heart button.
         </li>
         <li>
           <strong>Your music settings</strong>: on or off, and volume.

@@ -4,25 +4,36 @@ import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useId, useRef, useState } from "react";
 import { clearPincode, isValidPincode, setPincode, usePincode } from "@/lib/pincode";
 
+type Props = {
+  /** "segment" sits inside the search pill; "chip" is a standalone pill. */
+  variant?: "segment" | "chip";
+  onOpenChange?: (open: boolean) => void;
+};
+
 /**
- * "Deliver to" chip. Location is strictly opt-in: geolocation is requested only
- * when the user taps "Use my location", never on page load.
+ * "Deliver to" control. Location is strictly opt-in: geolocation is requested
+ * only when the user taps "Use my location", never on page load.
  */
-export function PincodeChip() {
+export function PincodeChip({ variant = "chip", onOpenChange }: Props) {
   const pincode = usePincode();
-  const [open, setOpen] = useState(false);
+  const [open, setOpenState] = useState(false);
   const [draft, setDraft] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [locating, setLocating] = useState(false);
   const panelId = useId();
-  const chipRef = useRef<HTMLButtonElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+
+  const setOpen = (v: boolean) => {
+    setOpenState(v);
+    onOpenChange?.(v);
+  };
 
   const close = (restoreFocus = true) => {
     setOpen(false);
     setError(null);
-    if (restoreFocus) chipRef.current?.focus();
+    if (restoreFocus) triggerRef.current?.focus();
   };
 
   const toggle = () => {
@@ -38,17 +49,19 @@ export function PincodeChip() {
     inputRef.current?.focus();
     const onDown = (e: PointerEvent) => {
       const t = e.target as Node;
-      if (!panelRef.current?.contains(t) && !chipRef.current?.contains(t)) {
-        setOpen(false);
+      if (!panelRef.current?.contains(t) && !triggerRef.current?.contains(t)) {
+        setOpenState(false);
+        onOpenChange?.(false);
         setError(null);
       }
     };
     document.addEventListener("pointerdown", onDown);
     return () => document.removeEventListener("pointerdown", onDown);
-  }, [open]);
+  }, [open, onOpenChange]);
 
-  const save = (e: React.FormEvent) => {
+  const save = (e: React.SyntheticEvent) => {
     e.preventDefault();
+    e.stopPropagation();
     const v = draft.trim();
     if (!isValidPincode(v)) {
       setError("Please enter a 6-digit pincode.");
@@ -95,38 +108,52 @@ export function PincodeChip() {
     );
   };
 
+  const pin = (
+    <svg
+      aria-hidden
+      viewBox="0 0 24 24"
+      className="h-4 w-4"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.8}
+    >
+      <path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0C18.5 15.4 12 21 12 21z" />
+      <circle cx="12" cy="10" r="2.3" />
+    </svg>
+  );
+
   return (
     <div className="relative">
-      <button
-        ref={chipRef}
-        type="button"
-        onClick={toggle}
-        aria-expanded={open}
-        aria-controls={panelId}
-        className="border-lavande text-ink inline-flex items-center gap-1.5 rounded-full border bg-white/55 px-3 py-1.5 text-[13px] whitespace-nowrap backdrop-blur-md transition-colors hover:bg-white/80 sm:text-sm"
-      >
-        <svg
-          aria-hidden
-          viewBox="0 0 24 24"
-          className="text-muted-ink h-4 w-4"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth={1.7}
+      {variant === "segment" ? (
+        <button
+          ref={triggerRef}
+          type="button"
+          onClick={toggle}
+          aria-expanded={open}
+          aria-controls={panelId}
+          className="flex flex-col items-start rounded-full px-6 py-2 text-left"
         >
-          <path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0C18.5 15.4 12 21 12 21z" />
-          <circle cx="12" cy="10" r="2.3" />
-        </svg>
-        <span className="text-muted-ink hidden sm:inline">Deliver to:</span>
-        <span className="sr-only sm:hidden">Deliver to:</span>
-        <span className="font-medium">
-          {pincode ?? (
-            <>
-              <span className="sm:hidden">Pincode</span>
-              <span className="hidden sm:inline">Add pincode</span>
-            </>
-          )}
-        </span>
-      </button>
+          <span className="text-xs font-semibold">Deliver to</span>
+          <span className={`text-sm whitespace-nowrap ${pincode ? "text-ink" : "text-muted-ink"}`}>
+            {pincode ?? "Add pincode"}
+          </span>
+        </button>
+      ) : (
+        <motion.button
+          ref={triggerRef}
+          type="button"
+          onClick={toggle}
+          aria-expanded={open}
+          aria-controls={panelId}
+          whileHover={{ y: -1 }}
+          whileTap={{ scale: 0.96 }}
+          className="border-line text-ink inline-flex items-center gap-1.5 rounded-full border bg-white px-3.5 py-2 text-[13px] font-medium whitespace-nowrap shadow-[0_1px_2px_rgba(0,0,0,0.06)] hover:shadow-md sm:text-sm"
+        >
+          {pin}
+          <span className="text-muted-ink font-normal">Deliver to:</span>
+          <span>{pincode ?? "Add pincode"}</span>
+        </motion.button>
+      )}
 
       <AnimatePresence>
         {open && (
@@ -135,21 +162,21 @@ export function PincodeChip() {
             id={panelId}
             role="dialog"
             aria-label="Delivery pincode"
-            initial={{ opacity: 0, y: -6, scale: 0.98 }}
+            initial={{ opacity: 0, y: -10, scale: 0.96 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -6, scale: 0.98 }}
-            transition={{ duration: 0.2 }}
+            exit={{ opacity: 0, y: -10, scale: 0.96 }}
+            transition={{ type: "spring", stiffness: 420, damping: 30 }}
             onKeyDown={(e) => {
               if (e.key === "Escape") {
                 e.stopPropagation();
                 close();
               }
             }}
-            className="border-lavande bg-creme/95 absolute right-0 z-50 mt-2 w-[min(18rem,calc(100vw-2rem))] rounded-3xl border p-4 shadow-[0_24px_60px_-24px_rgba(46,42,51,0.45)] backdrop-blur-xl"
+            className="border-line absolute right-0 z-50 mt-3 w-[min(20rem,calc(100vw-2rem))] origin-top-right rounded-3xl border bg-white p-5 shadow-[0_16px_48px_-12px_rgba(0,0,0,0.25)]"
           >
-            <form onSubmit={save} className="flex flex-col gap-3">
-              <label htmlFor={`${panelId}-pin`} className="text-sm font-medium">
-                Your pincode
+            <div className="flex flex-col gap-3">
+              <label htmlFor={`${panelId}-pin`} className="text-base font-semibold">
+                Where should it arrive?
               </label>
               <div className="flex gap-2">
                 <input
@@ -158,17 +185,20 @@ export function PincodeChip() {
                   inputMode="numeric"
                   autoComplete="postal-code"
                   maxLength={6}
-                  pattern="[1-9][0-9]{5}"
                   value={draft}
                   onChange={(e) => setDraft(e.target.value.replace(/\D/g, ""))}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") save(e);
+                  }}
                   placeholder="560001"
                   aria-invalid={Boolean(error)}
                   aria-describedby={error ? `${panelId}-err` : undefined}
-                  className="border-lavande placeholder:text-muted-ink/70 min-w-0 flex-1 rounded-full border bg-white/80 px-4 py-2 tracking-widest"
+                  className="border-line focus:border-ink min-w-0 flex-1 rounded-xl border px-4 py-2.5 tracking-widest outline-none"
                 />
                 <button
-                  type="submit"
-                  className="bg-rose text-ink rounded-full px-4 py-2 text-sm font-semibold"
+                  type="button"
+                  onClick={save}
+                  className="vista-button text-ink rounded-xl px-4 py-2.5 text-sm font-semibold"
                 >
                   Save
                 </button>
@@ -177,23 +207,13 @@ export function PincodeChip() {
                 type="button"
                 onClick={useMyLocation}
                 disabled={locating}
-                className="border-lavande inline-flex items-center justify-center gap-2 rounded-full border bg-white/60 px-4 py-2 text-sm hover:bg-white disabled:opacity-60"
+                className="border-line hover:bg-soft inline-flex items-center justify-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-medium disabled:opacity-60"
               >
-                <svg
-                  aria-hidden
-                  viewBox="0 0 24 24"
-                  className="h-4 w-4"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth={1.7}
-                >
-                  <circle cx="12" cy="12" r="3.2" />
-                  <path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3" />
-                </svg>
+                {pin}
                 {locating ? "Finding you…" : "Use my location"}
               </button>
               {error && (
-                <p id={`${panelId}-err`} role="alert" className="text-sm text-[#9B3B3B]">
+                <p id={`${panelId}-err`} role="alert" className="text-sm text-[#B42318]">
                   {error}
                 </p>
               )}
@@ -212,7 +232,7 @@ export function PincodeChip() {
                   </button>
                 )}
               </p>
-            </form>
+            </div>
           </motion.div>
         )}
       </AnimatePresence>

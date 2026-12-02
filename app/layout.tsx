@@ -1,21 +1,12 @@
 import type { Metadata, Viewport } from "next";
-import { Cormorant_Garamond, Manrope } from "next/font/google";
-import { Blobs, Grain } from "@/components/Background";
+import { Plus_Jakarta_Sans } from "next/font/google";
 import { Footer } from "@/components/Footer";
 import { MusicPlayer } from "@/components/MusicPlayer";
 import { Providers } from "@/components/Providers";
 import "./globals.css";
 
-const cormorant = Cormorant_Garamond({
-  variable: "--font-cormorant",
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
-  style: ["normal", "italic"],
-  display: "swap",
-});
-
-const manrope = Manrope({
-  variable: "--font-manrope",
+const jakarta = Plus_Jakarta_Sans({
+  variable: "--font-jakarta",
   subsets: ["latin"],
   display: "swap",
 });
@@ -29,7 +20,7 @@ export const metadata: Metadata = {
     template: "%s · Vista",
   },
   description:
-    "Tout ce que vous désirez, en un regard. Everything you desire, at a glance: one search across India's favourite stores.",
+    "Everything you desire, at a glance: one search across India's favourite stores, from luxury to budget.",
   openGraph: {
     title: "Vista — search everything you can buy",
     description: "Everything you desire, at a glance.",
@@ -41,21 +32,19 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#FBF7F1",
+  themeColor: "#FFFFFF",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${cormorant.variable} ${manrope.variable} h-full antialiased`}>
+    <html lang="en" className={`${jakarta.variable} h-full antialiased`}>
       <body className="relative isolate flex min-h-full flex-col">
         <a
           href="#main"
-          className="bg-ink text-creme sr-only z-[70] rounded-full px-4 py-2 focus:not-sr-only focus:fixed focus:top-4 focus:left-4"
+          className="bg-ink sr-only z-[70] rounded-full px-4 py-2 text-white focus:not-sr-only focus:fixed focus:top-4 focus:left-4"
         >
           Skip to content
         </a>
-        <Blobs />
-        <Grain />
         <Providers>
           {children}
           <Footer />

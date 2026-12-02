@@ -70,19 +70,17 @@ export function LogoMark({ className, title }: { className?: string; title?: str
   );
 }
 
-/** "Vista" wordmark in italic Cormorant Garamond with widened tracking. */
+/** "vista" wordmark: bold, tight, in deep pastel rose. */
 export function Wordmark({ className = "" }: { className?: string }) {
-  return (
-    <span className={`text-ink font-serif font-semibold tracking-[0.06em] italic ${className}`}>Vista</span>
-  );
+  return <span className={`text-rose-deep font-extrabold tracking-[-0.03em] ${className}`}>vista</span>;
 }
 
 /** Mark + wordmark lockup. */
 export function Logo({ size = "md", className = "" }: { size?: "sm" | "md" | "lg"; className?: string }) {
-  const mark = { sm: "h-8 w-6", md: "h-12 w-9", lg: "h-20 w-[3.75rem]" }[size];
-  const word = { sm: "text-2xl", md: "text-4xl", lg: "text-6xl" }[size];
+  const mark = { sm: "h-8 w-6", md: "h-10 w-[1.875rem]", lg: "h-16 w-12" }[size];
+  const word = { sm: "text-[22px]", md: "text-3xl", lg: "text-5xl" }[size];
   return (
-    <span className={`inline-flex items-end gap-2 ${className}`}>
+    <span className={`inline-flex items-center gap-1.5 ${className}`}>
       <LogoMark className={mark} />
       <Wordmark className={`${word} leading-none`} />
     </span>

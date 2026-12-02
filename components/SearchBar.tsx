@@ -1,12 +1,14 @@
 "use client";
 
-import { motion, useReducedMotion } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
+import { PincodeChip } from "./PincodeChip";
 
 const PROMPTS = [
   "a red kettle…",
   "a linen shirt…",
   "a perfume that feels like Paris…",
+  "a pastel table lamp…",
   "noise-cancelling headphones…",
 ];
 
@@ -70,19 +72,22 @@ type Props = {
   onSubmit: (q: string) => void;
 };
 
+const SPRING = { type: "spring", stiffness: 380, damping: 34 } as const;
+
 /**
- * The hero search bar. It shares `layoutId="vista-searchbar"` between the
- * landing hero and the sticky results header, so Framer Motion physically
- * moves it between the two positions.
+ * Segmented search pill ("What" | "Deliver to" | search button).
+ * It shares `layoutId="vista-searchbar"` between the home hero and the sticky
+ * results header, so it physically morphs between the two positions.
+ * The focused segment lifts onto a white card that slides between segments.
  *
  * Keyboard: "/" focuses, Enter submits, Esc clears.
  */
 export function SearchBar({ variant, defaultValue = "", onSubmit }: Props) {
   const [value, setValue] = useState(defaultValue);
-  const [focused, setFocused] = useState(false);
+  const [active, setActive] = useState<"what" | "pin" | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const hero = variant === "hero";
-  const placeholder = useTypewriter(value === "");
+  const placeholder = useTypewriter(value === "" && active !== "what");
 
   // Keep the header input in sync when the URL query changes (Back/Forward).
   const [lastDefault, setLastDefault] = useState(defaultValue);
@@ -115,126 +120,175 @@ export function SearchBar({ variant, defaultValue = "", onSubmit }: Props) {
     onSubmit(q);
   };
 
+  const expanded = hero || active !== null;
+  const showLabel = active === "what" || (hero && value.length > 0);
+
   return (
     <motion.form
       layoutId="vista-searchbar"
       role="search"
       onSubmit={submit}
-      transition={{
-        layout: { type: "spring", stiffness: 260, damping: 32, mass: 0.9 },
-        backgroundPosition: { duration: 3, repeat: Infinity, repeatType: "mirror", ease: "easeInOut" },
-      }}
-      className={`relative w-full rounded-full p-px ${hero ? "max-w-[720px]" : "max-w-[640px]"}`}
-      style={{
-        background: focused
-          ? "linear-gradient(90deg, var(--blush), var(--lavande), var(--blush))"
-          : "var(--lavande)",
-        backgroundSize: "200% 100%",
-        boxShadow: focused
-          ? "0 0 0 6px rgba(246,214,214,0.45), 0 18px 60px -12px rgba(232,169,169,0.65), 0 8px 30px -10px rgba(220,211,240,0.9)"
-          : hero
-            ? "0 14px 48px -16px rgba(232,169,169,0.55), 0 6px 24px -12px rgba(207,225,242,0.9)"
-            : "0 8px 28px -14px rgba(232,169,169,0.5)",
-        transition: "box-shadow 400ms var(--ease-vista)",
-      }}
-      animate={focused ? { backgroundPosition: ["0% 0%", "100% 0%"] } : { backgroundPosition: "0% 0%" }}
+      transition={{ layout: { type: "spring", stiffness: 240, damping: 30, mass: 0.9 } }}
+      className={`border-line relative flex w-full items-center rounded-full border text-left transition-[background-color,box-shadow] duration-300 ${
+        hero ? "max-w-[820px] p-2" : "max-w-[620px] p-1.5"
+      } ${
+        active
+          ? "bg-soft shadow-[0_10px_40px_-10px_rgba(0,0,0,0.22)]"
+          : "bg-white shadow-[0_3px_12px_rgba(0,0,0,0.08)] hover:shadow-[0_8px_28px_-6px_rgba(0,0,0,0.16)]"
+      }`}
     >
-      <div
-        className={`relative flex items-center rounded-full bg-white/60 backdrop-blur-xl ${
-          hero ? "h-[68px] pr-2 pl-6" : "h-12 pr-1.5 pl-4 sm:h-14"
+      {/* "What" segment */}
+      <label
+        className={`relative flex min-w-0 flex-1 cursor-text flex-col justify-center rounded-full ${
+          hero ? "px-6 py-2" : "px-4 py-1"
+        }`}
+      >
+        {active === "what" && (
+          <motion.span
+            layoutId={`seg-highlight-${variant}`}
+            className="absolute inset-0 rounded-full bg-white shadow-[0_6px_20px_-4px_rgba(0,0,0,0.18)]"
+            transition={SPRING}
+          />
+        )}
+        {hero && <span className="relative text-xs font-semibold">What are you looking for?</span>}
+        <span className="relative flex items-center gap-2">
+          {!hero && (
+            <svg
+              aria-hidden
+              viewBox="0 0 24 24"
+              className="text-muted-ink h-4 w-4 shrink-0"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth={2}
+              strokeLinecap="round"
+            >
+              <circle cx="11" cy="11" r="6.5" />
+              <path d="m16 16 4.5 4.5" />
+            </svg>
+          )}
+          <span className="relative min-w-0 flex-1">
+            <input
+              ref={inputRef}
+              type="search"
+              name="q"
+              value={value}
+              onChange={(e) => setValue(e.target.value)}
+              onFocus={() => setActive("what")}
+              onBlur={() => setActive((a) => (a === "what" ? null : a))}
+              onKeyDown={(e) => {
+                if (e.key === "Escape") {
+                  e.preventDefault();
+                  if (value) setValue("");
+                  else inputRef.current?.blur();
+                }
+              }}
+              aria-label="Search for a product"
+              aria-keyshortcuts="/"
+              autoComplete="off"
+              enterKeyHint="search"
+              spellCheck={false}
+              className={`text-ink w-full bg-transparent outline-none [&::-webkit-search-cancel-button]:hidden ${
+                hero ? "text-[15px] sm:text-base" : "text-sm font-medium"
+              }`}
+              style={{ outline: "none" }}
+            />
+            {value === "" && (
+              <span
+                aria-hidden
+                className={`text-muted-ink pointer-events-none absolute inset-y-0 left-0 flex items-center truncate ${
+                  hero ? "text-[15px] sm:text-base" : "text-sm"
+                }`}
+              >
+                {active === "what" ? "Try “kettle” or “perfume”" : placeholder || "\u00a0"}
+                {active !== "what" && (
+                  <span className="bg-rose-deep ml-px inline-block h-[1.1em] w-[1.5px] animate-pulse" />
+                )}
+              </span>
+            )}
+          </span>
+          <AnimatePresence>
+            {value && (
+              <motion.button
+                type="button"
+                initial={{ opacity: 0, scale: 0.6 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.6 }}
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={() => {
+                  setValue("");
+                  inputRef.current?.focus();
+                }}
+                className="bg-soft text-ink grid h-6 w-6 shrink-0 place-items-center rounded-full"
+                aria-label="Clear search"
+              >
+                <svg
+                  aria-hidden
+                  viewBox="0 0 24 24"
+                  className="h-3 w-3"
+                  stroke="currentColor"
+                  strokeWidth={2.6}
+                >
+                  <path d="M6 6l12 12M18 6 6 18" />
+                </svg>
+              </motion.button>
+            )}
+          </AnimatePresence>
+        </span>
+      </label>
+
+      {/* "Deliver to" segment (desktop; on phones it's a chip under the header) */}
+      <span aria-hidden className={`bg-line hidden h-8 w-px md:block ${active ? "opacity-0" : ""}`} />
+      <div className="relative hidden md:block">
+        {active === "pin" && (
+          <motion.span
+            layoutId={`seg-highlight-${variant}`}
+            className="absolute inset-0 rounded-full bg-white shadow-[0_6px_20px_-4px_rgba(0,0,0,0.18)]"
+            transition={SPRING}
+          />
+        )}
+        <div className="relative">
+          <PincodeChip variant="segment" onOpenChange={(o) => setActive(o ? "pin" : null)} />
+        </div>
+      </div>
+
+      {/* Search button: grows a label while the pill is active */}
+      <motion.button
+        type="submit"
+        layout
+        transition={SPRING}
+        whileHover={{ scale: 1.04 }}
+        whileTap={{ scale: 0.94 }}
+        aria-label="Search"
+        className={`vista-button text-ink ml-1 flex shrink-0 items-center justify-center gap-2 rounded-full font-semibold shadow-[0_6px_18px_-6px_rgba(217,112,127,0.6)] ${
+          hero ? "h-12 min-w-12 px-3.5" : "h-9 min-w-9 px-2.5"
         }`}
       >
         <svg
           aria-hidden
           viewBox="0 0 24 24"
-          className={`text-muted-ink shrink-0 ${hero ? "h-6 w-6" : "h-5 w-5"}`}
+          className={hero ? "h-5 w-5" : "h-4 w-4"}
           fill="none"
           stroke="currentColor"
-          strokeWidth={1.7}
+          strokeWidth={2.4}
           strokeLinecap="round"
         >
           <circle cx="11" cy="11" r="6.5" />
           <path d="m16 16 4.5 4.5" />
         </svg>
-
-        <div className="relative mx-3 min-w-0 flex-1">
-          <input
-            ref={inputRef}
-            type="search"
-            name="q"
-            value={value}
-            onChange={(e) => setValue(e.target.value)}
-            onFocus={() => setFocused(true)}
-            onBlur={() => setFocused(false)}
-            onKeyDown={(e) => {
-              if (e.key === "Escape") {
-                e.preventDefault();
-                if (value) setValue("");
-                else inputRef.current?.blur();
-              }
-            }}
-            aria-label="Search for a product"
-            aria-keyshortcuts="/"
-            autoComplete="off"
-            enterKeyHint="search"
-            spellCheck={false}
-            className={`text-ink w-full bg-transparent outline-none [&::-webkit-search-cancel-button]:hidden ${
-              hero ? "text-lg sm:text-xl" : "text-base"
-            }`}
-            style={{ boxShadow: "none", outline: "none" }}
-          />
-          {value === "" && (
-            <span
-              aria-hidden
-              className={`text-muted-ink pointer-events-none absolute inset-y-0 left-0 flex items-center truncate ${
-                hero ? "text-lg sm:text-xl" : "text-base"
-              }`}
+        <AnimatePresence initial={false}>
+          {expanded && showLabel && (
+            <motion.span
+              initial={{ width: 0, opacity: 0 }}
+              animate={{ width: "auto", opacity: 1 }}
+              exit={{ width: 0, opacity: 0 }}
+              transition={{ duration: 0.25 }}
+              className="overflow-hidden pr-1 whitespace-nowrap"
             >
-              {placeholder}
-              <span className="bg-muted ml-px inline-block h-[1.1em] w-px animate-pulse" />
-            </span>
+              Search
+            </motion.span>
           )}
-        </div>
-
-        {!hero && value && (
-          <button
-            type="button"
-            onClick={() => {
-              setValue("");
-              inputRef.current?.focus();
-            }}
-            className="text-muted-ink hover:text-ink mr-1 rounded-full p-2"
-            aria-label="Clear search"
-          >
-            <svg aria-hidden viewBox="0 0 24 24" className="h-4 w-4" stroke="currentColor" strokeWidth={1.8}>
-              <path d="M6 6l12 12M18 6 6 18" />
-            </svg>
-          </button>
-        )}
-
-        <motion.button
-          type="submit"
-          aria-label="Search"
-          whileHover={{ scale: 1.06 }}
-          whileTap={{ scale: 0.94 }}
-          className={`bg-rose text-ink grid shrink-0 place-items-center rounded-full shadow-[0_6px_18px_-6px_rgba(232,169,169,0.9)] ${
-            hero ? "h-[52px] w-[52px]" : "h-9 w-9 sm:h-10 sm:w-10"
-          }`}
-        >
-          <svg
-            aria-hidden
-            viewBox="0 0 24 24"
-            className={hero ? "h-6 w-6" : "h-5 w-5"}
-            fill="none"
-            stroke="currentColor"
-            strokeWidth={1.9}
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <path d="M5 12h14M13 6l6 6-6 6" />
-          </svg>
-        </motion.button>
-      </div>
+        </AnimatePresence>
+      </motion.button>
     </motion.form>
   );
 }
