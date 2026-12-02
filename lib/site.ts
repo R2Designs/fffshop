@@ -1,5 +1,5 @@
-/** Canonical production address (free Vercel domain). Override with NEXT_PUBLIC_SITE_URL, e.g. for a custom domain. */
-const PRODUCTION_URL = "https://fffshop.vercel.app";
+/** Canonical production address. Override with NEXT_PUBLIC_SITE_URL, e.g. for a custom domain. */
+const PRODUCTION_URL = "https://www.goshopp.in";
 
 /**
  * Public site URL for metadata, OG images, robots and sitemap.

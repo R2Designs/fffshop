@@ -103,6 +103,8 @@ export async function sendEmail(mail: AlertEmail, signal?: AbortSignal): Promise
   }
   // Resend's shared test sender only delivers to the Resend account owner; set a verified domain for real use.
   const from = process.env.ALERTS_FROM_EMAIL || "fffshop <onboarding@resend.dev>";
+  // Optional: where replies go (e.g. a personal inbox), since the sender domain may have no mailbox.
+  const replyTo = process.env.ALERTS_REPLY_TO?.trim();
   const res = await fetch("https://api.resend.com/emails", {
     method: "POST",
     signal,
@@ -110,6 +112,7 @@ export async function sendEmail(mail: AlertEmail, signal?: AbortSignal): Promise
     body: JSON.stringify({
       from,
       to: [mail.to],
+      ...(replyTo ? { reply_to: replyTo } : {}),
       subject: mail.subject,
       html: mail.html,
       text: mail.text,
