@@ -24,6 +24,10 @@ type Props = {
   nearYou: boolean;
   lowest: boolean;
   priority?: boolean;
+  /** Why this was picked for the visitor ("You like Smeg"); shown as a badge. */
+  reason?: string;
+  /** Prefix for the shared-layout id, so the same product can sit in two grids on one page. */
+  layoutScope?: string;
 };
 
 /** Little burst of pastel dots when a product is saved. */
@@ -52,7 +56,17 @@ function HeartBurst() {
  * Listing card: square photo with a heart and badges, then name, store,
  * rating and price. The whole card is one link through /go.
  */
-export function ProductCard({ product: p, index, query, saved, nearYou, lowest, priority }: Props) {
+export function ProductCard({
+  product: p,
+  index,
+  query,
+  saved,
+  nearYou,
+  lowest,
+  priority,
+  reason,
+  layoutScope = "card",
+}: Props) {
   const retailer = getRetailer(p.retailerId);
   const store = retailer?.name ?? "the store";
   const [burst, setBurst] = useState(0);
@@ -62,7 +76,7 @@ export function ProductCard({ product: p, index, query, saved, nearYou, lowest, 
   return (
     <motion.li
       layout
-      layoutId={`card-${p.id}`}
+      layoutId={`${layoutScope}-${p.id}`}
       initial={{ opacity: 0, y: 28, scale: 0.96 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
       exit={{ opacity: 0, scale: 0.9, transition: { duration: 0.2 } }}
@@ -77,7 +91,15 @@ export function ProductCard({ product: p, index, query, saved, nearYou, lowest, 
         target="_blank"
         rel="noopener noreferrer sponsored"
         onClick={() =>
-          recordClick({ productId: p.id, retailerId: p.retailerId, tier: p.tier, price: p.price, query })
+          recordClick({
+            productId: p.id,
+            retailerId: p.retailerId,
+            tier: p.tier,
+            price: p.price,
+            category: p.category,
+            brand: p.brand,
+            query,
+          })
         }
         className="block rounded-2xl"
       >
@@ -111,7 +133,12 @@ export function ProductCard({ product: p, index, query, saved, nearYou, lowest, 
                 Lowest price
               </motion.span>
             )}
-            {!lowest && pick && (
+            {!lowest && reason && (
+              <span className="bg-lavande text-ink rounded-full px-2.5 py-1 text-[11px] font-bold shadow-sm">
+                {reason}
+              </span>
+            )}
+            {!lowest && !reason && pick && (
               <span className="text-ink rounded-full bg-white/95 px-2.5 py-1 text-[11px] font-bold shadow-sm">
                 fffshop pick
               </span>
@@ -155,6 +182,7 @@ export function ProductCard({ product: p, index, query, saved, nearYou, lowest, 
           </p>
           <span className="sr-only">
             {lowest ? "Lowest price. " : ""}
+            {reason ? `${reason}. ` : ""}
             {nearYou ? "Delivers near you. " : ""}Opens in a new tab.
           </span>
         </div>
