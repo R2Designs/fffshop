@@ -55,7 +55,7 @@ See [`.env.example`](.env.example). All are optional.
 app/
   (main)/layout.tsx     persistent <Shell> for "/" and "/search" (enables the shared-layout transition)
   (info)/about, privacy trust pages
-  api/search/route.ts   GET ?q=&mode=&page=&pin= (uses lib/search.ts)
+  api/search/route.ts   GET ?q=&mode=&pin=&cursor= (uses lib/search.ts)
   api/trending/route.ts home-page shelf built from the same pipeline
   api/picks/route.ts    "Picked for you" from a taste summary (GET ?c=&b=&t=&p=)
   api/pincode/route.ts  reverse-geocode, only after "Use my location"
@@ -78,8 +78,15 @@ lib/
 
 **Search API.** `/api/search` calls every enabled provider in parallel. Each gets its own 2.5s timeout
 (`AbortController` + `Promise.allSettled`). Results are validated, de-duplicated, ranked for the mode,
-paginated 24 at a time and cached in memory for 10 minutes. The response shape is
-`{ query, mode, page, pageSize, total, hasMore, sections: [{ id, title, products }], tookMs }`.
+and cached in memory for 10 minutes. The response shape is
+`{ query, mode, total, sections: [{ id, title, products, total, nextCursor }], tookMs }`.
+
+**Pagination.** Each section pages on its own (`lib/pagination.ts`). The first response carries 12
+cards per section in _All_ and 24 in the single-section modes. To continue a section, call again with
+`cursor=<that section's nextCursor>`; the response then holds just that section's next 24. Cursors are
+opaque, so a live provider can later carry its own page tokens in them without an API change. In the
+UI, the last section loads more on its own as you scroll (three times, then a button so the footer
+stays reachable) and the sections above it have a "Show more" button.
 
 **Modes.** _All_ shows three sections: La Sélection (premium), L’Essentiel (everyday) and Les Bonnes
 Affaires (budget). _Something Unique_ shows only premium items, ranked by curation score. _Budget_

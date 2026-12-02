@@ -84,26 +84,3 @@ export function rank(products: Product[], mode: Mode, taste?: Taste): ResultSect
     },
   ].filter((s) => s.products.length > 0);
 }
-
-/**
- * Paginate across sections in display order. Page 2 continues where page 1
- * stopped, so the client can append sections by id.
- */
-export function paginate(sections: ResultSection[], page: number, pageSize: number) {
-  const total = sections.reduce((n, s) => n + s.products.length, 0);
-  let skip = (page - 1) * pageSize;
-  let take = pageSize;
-  const out: ResultSection[] = [];
-  for (const s of sections) {
-    if (take <= 0) break;
-    if (skip >= s.products.length) {
-      skip -= s.products.length;
-      continue;
-    }
-    const slice = s.products.slice(skip, skip + take);
-    skip = 0;
-    take -= slice.length;
-    out.push({ ...s, products: slice });
-  }
-  return { sections: out, total, hasMore: page * pageSize < total };
-}
