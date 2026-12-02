@@ -48,6 +48,10 @@ See [`.env.example`](.env.example). All are optional.
 | `FLIPKART_AFFILIATE_ID` / `FLIPKART_AFFILIATE_TOKEN`                       | Flipkart Affiliate API (`Fk-Affiliate-Id` / `Fk-Affiliate-Token` headers) |
 | `AFFILIATE_FEED_NETWORK` / `AFFILIATE_FEED_URL` / `AFFILIATE_FEED_API_KEY` | Generic affiliate-network product feed (Cuelinks/EarnKaro/Admitad). Stub  |
 | `CUELINKS_PUBLISHER_ID` / `CUELINKS_API_KEY`                               | Convert outbound clicks into Cuelinks affiliate links                     |
+| `CRON_SECRET`                                                              | Protects `/api/cron/price-check`; Vercel Cron sends it automatically      |
+| `RESEND_API_KEY` / `ALERTS_FROM_EMAIL`                                     | Send price-drop emails via Resend (logged only when unset)                |
+| `ALERTS_SIGNING_SECRET`                                                    | Signs unsubscribe links (falls back to `BETTER_AUTH_SECRET`)              |
+| `FFFSHOP_MOCK_PRICE_DRIFT`                                                 | Dev: `1` makes sample prices move daily so alerts can fire                |
 
 ## How it fits together
 
@@ -59,6 +63,8 @@ app/
   api/trending/route.ts home-page shelf built from the same pipeline
   api/pincode/route.ts  reverse-geocode, only after "Use my location"
   go/[id]/route.ts      outbound click → log → linkWrapper → 302
+  api/alerts/…          price-alert settings (signed in) and one-click unsubscribe
+  api/cron/price-check  daily price-drop job (Vercel Cron)
 components/             SearchBar (segmented pill), CategoryBar, ModeTabs, ProductGrid, ProductCard,
                         PriceTag, MusicPlayer, Logo, SkeletonGrid, EmptyState, PincodeChip, Shell, Results
 lib/
@@ -69,6 +75,7 @@ lib/
   wishlist.ts           saved (hearted) products in localStorage
   ranking.ts            dedupe (same brand + similar title → cheapest), per-mode sections, paging
   linkWrapper.ts        affiliate link conversion chain (Amazon tag → Cuelinks → plain)
+  priceAlerts/          price-drop rules, provider lookup, daily run, Resend email, unsubscribe tokens
   cache.ts              in-memory LRU with TTL
   taste.ts              local search/click history + taste profile
   music/engine.ts       track crossfader + Tone.js lo-fi generator
@@ -87,6 +94,15 @@ shows everything, cheapest first.
 route looks the product up (falling back to `u`, but only if it is a known retailer domain, so it can’t
 be used as an open redirect), logs the click, runs the URL through `lib/linkWrapper.ts`, and redirects.
 
+**Price-drop alerts.** Signed-in shoppers tap the bell on a saved item to get an email when it gets
+cheaper. Once a day (03:30 UTC, 9 AM IST, set in `vercel.json`) Vercel Cron calls
+`/api/cron/price-check`, which loads every watch, asks each provider's optional `lookup(ids)` for the
+current price (once per product), stores a price snapshot, and sends each shopper one digest email
+through Resend. A watch fires when the price falls 5% below the price when saved, or to the shopper's
+target price, then stays quiet until it drops another 5% (or recovers and drops again). Rules are in
+`lib/priceAlerts/rules.ts`; emails carry signed one-click unsubscribe links. Providers without `lookup`
+are simply not checked.
+
 ### Add a provider
 
 1. Create `lib/providers/myStore.ts` exporting a `SearchProvider`:
@@ -98,6 +114,10 @@ be used as an open redirect), logs the click, runs the URL through `lib/linkWrap
      enabled: () => Boolean(process.env.MY_STORE_KEY),
      async search(q, { limit, signal, pincode }) {
        /* call the official API with `signal`, map to Product[] */
+     },
+     // Optional, enables price-drop alerts for this store's products:
+     async lookup(ids, { signal }) {
+       /* fetch current listings for ids this provider issued */
      },
    };
    ```

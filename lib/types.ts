@@ -34,6 +34,10 @@ export interface SearchOptions {
   pincode?: string;
 }
 
+export interface LookupOptions {
+  signal: AbortSignal;
+}
+
 export interface SearchProvider {
   id: string;
   name: string;
@@ -41,6 +45,12 @@ export interface SearchProvider {
   /** false when API keys are missing; the provider is then skipped. */
   enabled(): boolean;
   search(q: string, opts: SearchOptions): Promise<Product[]>;
+  /**
+   * Optional: fetch the current listing for product ids this provider issued
+   * (used by the price-drop check). Return only the ids it recognises; unknown
+   * or discontinued ids are simply left out.
+   */
+  lookup?(ids: string[], opts: LookupOptions): Promise<Product[]>;
 }
 
 export interface ResultSection {
