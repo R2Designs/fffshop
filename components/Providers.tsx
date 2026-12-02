@@ -2,8 +2,13 @@
 
 import { MotionConfig } from "framer-motion";
 import type { ReactNode } from "react";
+import { AccountProvider } from "./AccountProvider";
 
-/** Global motion settings: honour prefers-reduced-motion (transforms → fades). */
+/** Global motion settings (honour prefers-reduced-motion) and the account/sync state. */
 export function Providers({ children }: { children: ReactNode }) {
-  return <MotionConfig reducedMotion="user">{children}</MotionConfig>;
+  return (
+    <MotionConfig reducedMotion="user">
+      <AccountProvider>{children}</AccountProvider>
+    </MotionConfig>
+  );
 }
