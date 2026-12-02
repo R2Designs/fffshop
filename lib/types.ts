@@ -1,4 +1,4 @@
-/** Shared domain types for Vista. */
+/** Shared domain types for fffshop. */
 
 export type Tier = "premium" | "everyday" | "budget";
 

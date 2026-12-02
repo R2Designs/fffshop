@@ -2,7 +2,7 @@ import { useSyncExternalStore } from "react";
 import { readJSON, subscribeStorage, writeJSON } from "./storage";
 
 /** Saved products ("hearts"), kept only in this browser. */
-const KEY = "vista:saved";
+const KEY = "fffshop:saved";
 let lastRaw: string | null = null;
 let lastSet = new Set<string>();
 const EMPTY = new Set<string>();

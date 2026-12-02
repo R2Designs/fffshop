@@ -20,13 +20,13 @@ function delay(ms: number, signal: AbortSignal) {
 /**
  * Offline provider backed by the seed catalogue in lib/mockData.ts.
  * It spans every tier and store, so `tier` here is only nominal.
- * Disable with VISTA_DISABLE_MOCK=1 once real providers are live.
+ * Disable with FFFSHOP_DISABLE_MOCK=1 once real providers are live.
  */
 export const mockProvider: SearchProvider = {
   id: "mock",
-  name: "Vista sample catalogue",
+  name: "fffshop sample catalogue",
   tier: "everyday",
-  enabled: () => process.env.VISTA_DISABLE_MOCK !== "1",
+  enabled: () => process.env.FFFSHOP_DISABLE_MOCK !== "1",
   async search(q: string, { limit, signal }: SearchOptions): Promise<Product[]> {
     // Simulate a little network latency so loading states are visible in dev.
     await delay(180 + Math.random() * 220, signal);

@@ -1,10 +1,10 @@
-# Vista
+# fffshop
 
 > _Tout ce que vous désirez, en un regard._ Everything you desire, at a glance.
 
-Vista is a product search for India: type “kettle” and see options from luxury, everyday/quick-commerce
+fffshop is a product search for India: type “kettle” and see options from luxury, everyday/quick-commerce
 and budget stores in one clean, photo-first page with pastel accents and lots of motion. Clicking a product opens it on the
-store’s own site; Vista never handles checkout.
+store’s own site; fffshop never handles checkout.
 
 Built with Next.js (App Router) + TypeScript (strict), Tailwind CSS v4, Framer Motion and Tone.js.
 
@@ -29,7 +29,7 @@ Other scripts:
 | `pnpm typecheck` | `tsc --noEmit`                |
 | `pnpm format`    | Prettier (with Tailwind sort) |
 
-With no API keys, Vista uses a built-in sample catalogue (~155 listings across 8 categories and 14
+With no API keys, fffshop uses a built-in sample catalogue (~155 listings across 8 categories and 14
 stores, including sample IKEA items) with real public-domain (CC0) category photos stored in `public/products/` (sources in
 `public/products/CREDITS.md`), so everything works offline. They are generic photos per category, not the
 exact branded products; real listings will use images from the stores' APIs.
@@ -42,7 +42,7 @@ See [`.env.example`](.env.example). All are optional.
 | -------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
 | `NEXT_PUBLIC_SITE_URL`                                                     | Public URL for OG/sitemap/canonical links                                 |
 | `NEXT_PUBLIC_CONTACT_EMAIL`                                                | Contact address shown on `/privacy`                                       |
-| `VISTA_DISABLE_MOCK`                                                       | `1` hides the sample catalogue                                            |
+| `FFFSHOP_DISABLE_MOCK`                                                     | `1` hides the sample catalogue                                            |
 | `AMAZON_CREATORS_CREDENTIAL_ID` / `_SECRET`, `AMAZON_MARKETPLACE`          | Amazon Creators API (replaces PA-API, retired 15 May 2026). Stub for now  |
 | `AMAZON_ASSOCIATE_TAG`                                                     | Associates tag; added to every outbound amazon.in link right away         |
 | `FLIPKART_AFFILIATE_ID` / `FLIPKART_AFFILIATE_TOKEN`                       | Flipkart Affiliate API (`Fk-Affiliate-Id` / `Fk-Affiliate-Token` headers) |
@@ -112,7 +112,7 @@ The first enabled wrapper that accepts a URL wins; errors fall through to the ne
 
 ## Data sources and scraping
 
-**Vista does not scrape.** All real product data must come from official APIs or affiliate-network product
+**fffshop does not scrape.** All real product data must come from official APIs or affiliate-network product
 feeds. Do not add code that bypasses robots.txt, terms of service, logins, rate limits or CAPTCHAs.
 Respect each API’s limits (the Flipkart adapter enforces 20 requests/second and never caches feed URLs
 longer than 9 hours, because they expire after about 10).

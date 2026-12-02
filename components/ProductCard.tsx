@@ -113,7 +113,7 @@ export function ProductCard({ product: p, index, query, saved, nearYou, lowest, 
             )}
             {!lowest && pick && (
               <span className="text-ink rounded-full bg-white/95 px-2.5 py-1 text-[11px] font-bold shadow-sm">
-                Vista pick
+                fffshop pick
               </span>
             )}
             {nearYou && (

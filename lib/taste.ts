@@ -8,8 +8,8 @@ import type { Mode, Tier } from "./types";
  * recommendation engine with the same API.
  */
 
-const SEARCHES_KEY = "vista:searches";
-const CLICKS_KEY = "vista:clicks";
+const SEARCHES_KEY = "fffshop:searches";
+const CLICKS_KEY = "fffshop:clicks";
 const MAX_SEARCHES = 20;
 const MAX_CLICKS = 200;
 
@@ -51,7 +51,7 @@ export function getClicks(): ClickEvent[] {
 export function recordClick(e: Omit<ClickEvent, "at">): void {
   const event: ClickEvent = { ...e, at: Date.now() };
   writeJSON(CLICKS_KEY, [...getClicks(), event].slice(-MAX_CLICKS));
-  console.info("[vista] click", event);
+  console.info("[fffshop] click", event);
 }
 
 /* ── Taste profile ────────────────────────────────────────────────────── */

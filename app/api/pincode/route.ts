@@ -30,7 +30,7 @@ export async function GET(req: NextRequest) {
     const res = await fetch(
       `https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=18&addressdetails=1&lat=${rLat}&lon=${rLon}`,
       {
-        headers: { "User-Agent": "Vista/0.1 (pincode lookup)", "Accept-Language": "en" },
+        headers: { "User-Agent": "fffshop/0.1 (pincode lookup)", "Accept-Language": "en" },
         signal: AbortSignal.timeout(4000),
         cache: "no-store",
       },

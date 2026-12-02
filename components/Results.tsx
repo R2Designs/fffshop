@@ -74,7 +74,7 @@ export function Results({ q, mode }: { q: string; mode: Mode }) {
       })
       .catch((err) => {
         if (ac.signal.aborted) return;
-        console.warn("[vista] search failed", err);
+        console.warn("[fffshop] search failed", err);
         setState({ key, query: q, status: "error" });
       });
     return () => ac.abort();
@@ -99,7 +99,7 @@ export function Results({ q, mode }: { q: string; mode: Mode }) {
           : s,
       );
     } catch (err) {
-      console.warn("[vista] show more failed", err);
+      console.warn("[fffshop] show more failed", err);
     } finally {
       setLoadingMore(false);
     }

@@ -1,6 +1,6 @@
 # Ambient music
 
-Vista plays tracks listed in `tracks.json` from this folder, crossfading between them.
+fffshop plays tracks listed in `tracks.json` from this folder, crossfading between them.
 When the list is empty, the player generates a gentle lo-fi loop in the browser with Tone.js.
 
 **Only add tracks you have the right to use**: royalty-free tracks whose licence allows

@@ -18,7 +18,7 @@ export function writeJSON(key: string, value: unknown): void {
   try {
     window.localStorage.setItem(key, JSON.stringify(value));
     // Let other components in this tab react (the native "storage" event only fires cross-tab).
-    window.dispatchEvent(new CustomEvent("vista:storage", { detail: key }));
+    window.dispatchEvent(new CustomEvent("fffshop:storage", { detail: key }));
   } catch {
     /* storage unavailable: ignore */
   }
@@ -28,7 +28,7 @@ export function removeKey(key: string): void {
   if (typeof window === "undefined") return;
   try {
     window.localStorage.removeItem(key);
-    window.dispatchEvent(new CustomEvent("vista:storage", { detail: key }));
+    window.dispatchEvent(new CustomEvent("fffshop:storage", { detail: key }));
   } catch {
     /* ignore */
   }
@@ -36,10 +36,10 @@ export function removeKey(key: string): void {
 
 /** Subscribe to changes of our keys, in this tab and others (for useSyncExternalStore). */
 export function subscribeStorage(callback: () => void): () => void {
-  window.addEventListener("vista:storage", callback);
+  window.addEventListener("fffshop:storage", callback);
   window.addEventListener("storage", callback);
   return () => {
-    window.removeEventListener("vista:storage", callback);
+    window.removeEventListener("fffshop:storage", callback);
     window.removeEventListener("storage", callback);
   };
 }

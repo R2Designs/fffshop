@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from "react";
 import { readJSON, removeKey, subscribeStorage, writeJSON } from "./storage";
 
-const KEY = "vista:pincode";
+const KEY = "fffshop:pincode";
 
 /** Indian pincodes are 6 digits and never start with 0. */
 export function isValidPincode(v: string): boolean {

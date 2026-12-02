@@ -12,7 +12,7 @@ type Prefs = {
   muted: boolean;
 };
 
-const PREFS_KEY = "vista:music";
+const PREFS_KEY = "fffshop:music";
 const DEFAULT_PREFS: Prefs = { on: null, volume: 0.8, muted: false };
 
 function loadPrefs(): Prefs {
@@ -63,7 +63,7 @@ export function MusicPlayer() {
         await e.play();
         setPlaying(true);
       } catch (err) {
-        console.warn("[vista] music could not start", err);
+        console.warn("[fffshop] music could not start", err);
       }
     },
     [getEngine],

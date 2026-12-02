@@ -54,7 +54,7 @@ function SiteHeader({ children }: { children?: React.ReactNode }) {
     >
       <div className="mx-auto flex h-[72px] max-w-[1760px] items-center gap-4 px-4 sm:px-6 lg:h-20 lg:px-10">
         <motion.div layoutId="vista-logo" className="shrink-0">
-          <Link href="/" aria-label="Vista home" className="block rounded-xl">
+          <Link href="/" aria-label="fffshop home" className="block rounded-xl">
             <Logo size="sm" />
           </Link>
         </motion.div>

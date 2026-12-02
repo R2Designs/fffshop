@@ -7,7 +7,7 @@ export default function InfoLayout({ children }: { children: React.ReactNode }) 
     <div className="flex flex-1 flex-col">
       <header className="sticky top-0 z-40 bg-white/90 shadow-[0_1px_0_#ebebeb] backdrop-blur-xl">
         <div className="mx-auto flex h-[72px] max-w-[1760px] items-center justify-between px-4 sm:px-6 lg:h-20 lg:px-10">
-          <Link href="/" aria-label="Vista home" className="rounded-xl">
+          <Link href="/" aria-label="fffshop home" className="rounded-xl">
             <Logo size="sm" />
           </Link>
           <Link href="/" className="hover:bg-soft rounded-full px-4 py-2.5 text-sm font-semibold">
