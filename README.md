@@ -176,16 +176,21 @@ feeds. Do not add code that bypasses robots.txt, terms of service, logins, rate 
 Respect each API’s limits (the Flipkart adapter enforces 20 requests/second and never caches feed URLs
 longer than 9 hours, because they expire after about 10).
 
+### Checking a provider
+
+`GET /api/admin/providers?q=kettle` with `Authorization: Bearer $CRON_SECRET` runs a live test search through
+every enabled provider and, for Flipkart, shows the raw response keys and the first mapped product.
+
 ### Provider status
 
-| Source                 | Status                                                                                                                                                          |
-| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Sample catalogue       | Working                                                                                                                                                         |
-| Amazon Creators API    | Stub, disabled until keys exist. `AMAZON_ASSOCIATE_TAG` already tags outbound amazon.in links                                                                   |
-| Flipkart Affiliate API | Implemented against the documented response shape; verify field names once your account is approved                                                             |
-| Affiliate feeds        | Stub (choose a network first)                                                                                                                                   |
-| IKEA India             | Sample listings only. IKEA has no public product API; its affiliate programme runs through EarnKaro (≈5%). Live IKEA data needs a feed from the network or IKEA |
-| Cuelinks links         | Uses the Link Kit redirect format; confirm it in your Cuelinks dashboard. The API-based links are a TODO                                                        |
+| Source                 | Status                                                                                                                                                                |
+| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Sample catalogue       | Working                                                                                                                                                               |
+| Amazon Creators API    | Stub, disabled until keys exist. `AMAZON_ASSOCIATE_TAG` already tags outbound amazon.in links                                                                         |
+| Flipkart Affiliate API | Ready: switches on when both keys are set. Results are read from `products` or `productInfoList`, out-of-stock items are dropped. Confirm with `/api/admin/providers` |
+| Affiliate feeds        | Stub (choose a network first)                                                                                                                                         |
+| IKEA India             | Sample listings only. IKEA has no public product API; its affiliate programme runs through EarnKaro (≈5%). Live IKEA data needs a feed from the network or IKEA       |
+| Cuelinks links         | Uses the Link Kit redirect format; confirm it in your Cuelinks dashboard. The API-based links are a TODO                                                              |
 
 ## Ambient music
 
