@@ -101,7 +101,7 @@ function TrendingShelf({ onSearch }: { onSearch: (q: string) => void }) {
             Trending right now
           </h2>
           <p className="text-muted-ink mt-1 text-sm">
-            Hand-picked finds and the best deals across 14 stores.
+            Hand-picked finds and the best deals across 15 stores.
           </p>
         </div>
         <button

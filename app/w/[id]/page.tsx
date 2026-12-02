@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { cache } from "react";
 import { HeartIcon, PageFrame } from "@/components/PageFrame";
 import { formatINR } from "@/components/PriceTag";
+import { isSampleListing } from "@/lib/sampleListing";
 import { ProductGrid } from "@/components/ProductGrid";
 import { savedToProduct } from "@/components/savedProduct";
 import { getShareStore } from "@/lib/share";
@@ -37,7 +38,9 @@ export default async function SharedWishlistPage({ params }: Props) {
   if (!share) notFound();
 
   const products = share.items.map(savedToProduct);
-  const total = share.items.reduce((sum, i) => sum + i.price, 0);
+  // Sample-catalogue prices are made up, so they don't count towards the total.
+  const priced = share.items.filter((i) => !isSampleListing(i));
+  const total = priced.reduce((sum, i) => sum + i.price, 0);
   const updated = new Intl.DateTimeFormat("en-IN", {
     day: "numeric",
     month: "short",
@@ -60,7 +63,10 @@ export default async function SharedWishlistPage({ params }: Props) {
           {share.title}
         </h1>
         <p className="text-muted-ink mt-1.5">
-          {share.items.length} {share.items.length === 1 ? "thing" : "things"} · {formatINR(total)} in all ·
+          {share.items.length} {share.items.length === 1 ? "thing" : "things"} ·{" "}
+          {priced.length > 0
+            ? `${formatINR(total)}${priced.length < share.items.length ? "+" : ""} in all · `
+            : ""}
           updated {updated}
         </p>
         <p className="text-muted-ink mt-4 max-w-2xl text-sm">

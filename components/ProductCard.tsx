@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import Image from "next/image";
 import { useState } from "react";
 import { getRetailer } from "@/lib/retailers";
+import { isSampleListing } from "@/lib/sampleListing";
 import { recordClick } from "@/lib/taste";
 import type { Product } from "@/lib/types";
 import { toggleSaved } from "@/lib/wishlist";
@@ -73,7 +74,10 @@ export function ProductCard({
   const retailer = getRetailer(p.retailerId);
   const store = retailer?.name ?? "the store";
   const [burst, setBurst] = useState(0);
-  const discount = p.mrp && p.mrp > p.price ? Math.round((1 - p.price / p.mrp) * 100) : 0;
+  const sample = isSampleListing(p);
+  const discount = !sample && p.mrp && p.mrp > p.price ? Math.round((1 - p.price / p.mrp) * 100) : 0;
+  // Sample prices are made up, so never call one the lowest.
+  lowest = lowest && !sample;
   const pick = (p.curatedScore ?? 0) >= 0.88;
 
   return (
@@ -157,7 +161,7 @@ export function ProductCard({
         <div className="mt-2.5 px-0.5">
           <div className="flex items-start justify-between gap-2">
             <h3 className="truncate text-[15px] leading-snug font-semibold">{p.title}</h3>
-            {p.rating ? (
+            {p.rating && !sample ? (
               <span className="flex shrink-0 items-center gap-1 text-sm">
                 <svg aria-hidden viewBox="0 0 24 24" className="h-3 w-3" fill="currentColor">
                   <path d="m12 2.8 2.8 6 6.5.6-4.9 4.4 1.4 6.4L12 17l-5.8 3.2 1.4-6.4-4.9-4.4 6.5-.6z" />
@@ -171,18 +175,25 @@ export function ProductCard({
             <span className="sr-only">Sold by </span>
             {store}
           </p>
-          <p className="mt-1 flex items-baseline gap-1.5 text-[15px]">
-            <span className="font-bold">{formatINR(p.price)}</span>
-            {discount > 0 && (
-              <>
-                <s className="text-muted-ink text-sm">
-                  <span className="sr-only">was </span>
-                  {formatINR(p.mrp!)}
-                </s>
-                <span className="text-sm font-semibold text-[#2F7A4B]">{discount}% off</span>
-              </>
-            )}
-          </p>
+          {sample ? (
+            <p className="text-primary mt-1 text-[15px] font-bold">
+              Check price <span aria-hidden>↗</span>
+              <span className="sr-only"> on {store}</span>
+            </p>
+          ) : (
+            <p className="mt-1 flex items-baseline gap-1.5 text-[15px]">
+              <span className="font-bold">{formatINR(p.price)}</span>
+              {discount > 0 && (
+                <>
+                  <s className="text-muted-ink text-sm">
+                    <span className="sr-only">was </span>
+                    {formatINR(p.mrp!)}
+                  </s>
+                  <span className="text-sm font-semibold text-[#2F7A4B]">{discount}% off</span>
+                </>
+              )}
+            </p>
+          )}
           <span className="sr-only">
             {lowest ? "Lowest price. " : ""}
             {reason ? `${reason}. ` : ""}
