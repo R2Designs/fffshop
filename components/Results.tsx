@@ -2,7 +2,9 @@
 
 import { AnimatePresence, motion } from "framer-motion";
 import { useCallback, useEffect, useState } from "react";
+import { tasteToParams } from "@/lib/personalize";
 import { usePincode } from "@/lib/pincode";
+import { buildTaste } from "@/lib/taste";
 import type { Mode, ResultSection, SearchResponse } from "@/lib/types";
 import { EmptyState, ErrorState } from "./EmptyState";
 import { ProductGrid } from "./ProductGrid";
@@ -17,6 +19,8 @@ type Loaded = {
   total: number;
   hasMore: boolean;
   page: number;
+  /** Taste params page 1 was ranked with; later pages reuse them so the order stays consistent. */
+  taste: Record<string, string>;
 };
 
 type State = { key: string; query: string; status: "error" } | ({ status: "ok" } & Loaded);
@@ -32,8 +36,8 @@ function mergeSections(prev: ResultSection[], next: ResultSection[]): ResultSect
   return out;
 }
 
-function apiUrl(q: string, mode: Mode, page: number, pin: string | null) {
-  const p = new URLSearchParams({ q, mode, page: String(page) });
+function apiUrl(q: string, mode: Mode, page: number, pin: string | null, taste: Record<string, string>) {
+  const p = new URLSearchParams({ q, mode, page: String(page), ...taste });
   if (pin) p.set("pin", pin);
   return `/api/search?${p}`;
 }
@@ -58,7 +62,9 @@ export function Results({ q, mode }: { q: string; mode: Mode }) {
   useEffect(() => {
     if (!q) return;
     const ac = new AbortController();
-    fetch(apiUrl(q, mode, 1, pin), { signal: ac.signal })
+    // Results lean towards this visitor's taste (summary only; history stays on the device).
+    const taste = tasteToParams(buildTaste());
+    fetch(apiUrl(q, mode, 1, pin, taste), { signal: ac.signal })
       .then(async (res) => {
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = (await res.json()) as SearchResponse;
@@ -70,6 +76,7 @@ export function Results({ q, mode }: { q: string; mode: Mode }) {
           total: data.total,
           hasMore: data.hasMore,
           page: 1,
+          taste,
         });
       })
       .catch((err) => {
@@ -85,7 +92,7 @@ export function Results({ q, mode }: { q: string; mode: Mode }) {
     if (!state || state.status !== "ok" || !state.hasMore) return;
     setLoadingMore(true);
     try {
-      const res = await fetch(apiUrl(q, mode, state.page + 1, pin));
+      const res = await fetch(apiUrl(q, mode, state.page + 1, pin, state.taste));
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = (await res.json()) as SearchResponse;
       setState((s) =>

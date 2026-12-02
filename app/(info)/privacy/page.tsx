@@ -22,11 +22,10 @@ export default function PrivacyPage() {
           <strong>Your last 20 searches</strong>, shown as “Recent searches” on the home page.
         </li>
         <li>
-          <strong>The products you click</strong> (product, store, price tier and time). fffshop uses these to
-          pick which tab to open first, for example “Budget” if you mostly choose bargains.
+          <strong>The products you click</strong> (product, store, category, brand, price and time).
         </li>
         <li>
-          <strong>Products you save</strong> with the heart button.
+          <strong>Products you save</strong> with the heart button, with their category, brand and price.
         </li>
         <li>
           <strong>Your music settings</strong>: on or off, and volume.
@@ -36,8 +35,14 @@ export default function PrivacyPage() {
         </li>
       </ul>
       <p>
-        None of this is sent to our servers as a profile. You can remove it at any time by clearing this
-        site’s data in your browser settings, or with “Clear” next to Recent searches.
+        The history itself never leaves your device. To fill “Picked for you” and to order results, your
+        browser sends a short summary with the request: up to four favourite categories, up to eight brands,
+        whether you lean premium, everyday or budget, and a typical price per category. Our server uses it to
+        answer that one request and does not store or log it.
+      </p>
+      <p>
+        You can remove all of this at any time with “Start fresh” under Picked for you, “Clear” next to Recent
+        searches, or by clearing this site’s data in your browser settings.
       </p>
 
       <h2>Location (optional)</h2>

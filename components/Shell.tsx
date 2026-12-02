@@ -10,9 +10,18 @@ import {
 } from "framer-motion";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import { queryCategories } from "@/lib/matching";
-import { clearRecentSearches, recordSearch, useRecentSearches } from "@/lib/taste";
+import type { Pick } from "@/lib/personalize";
+import { readJSON } from "@/lib/storage";
+import {
+  clearRecentSearches,
+  clearTaste,
+  getClicks,
+  recordSearch,
+  useRecentSearches,
+  useTasteQuery,
+} from "@/lib/taste";
 import { isMode, type Mode, type Product } from "@/lib/types";
 import { CategoryBar } from "./CategoryBar";
 import { Logo } from "./Logo";
@@ -107,6 +116,97 @@ function TrendingShelf({ onSearch }: { onSearch: (q: string) => void }) {
         <ProductGrid products={products} query="trending" priorityFirst />
       )}
     </section>
+  );
+}
+
+const PICKS_SHOWN = 12;
+
+/**
+ * "Picked for you": products chosen from the visitor's local taste summary.
+ * Hidden until there is some history (a search, click or heart). It is
+ * fetched once per visit, so hearting a card doesn't reshuffle the shelf.
+ */
+function PicksShelf() {
+  const taste = useTasteQuery();
+  const hasTaste = new URLSearchParams(taste).has("c");
+  const [picks, setPicks] = useState<Pick[] | null>(null);
+  const [cleared, setCleared] = useState(false);
+  const fetched = useRef(false);
+
+  useEffect(() => {
+    if (fetched.current || !hasTaste) return;
+    fetched.current = true;
+    const ac = new AbortController();
+    let done = false;
+    fetch(`/api/picks?${taste}`, { signal: ac.signal })
+      .then((r) => r.json())
+      .then((d: { picks: Pick[] }) => {
+        // Skip what's already saved; things already opened go to the back.
+        const saved = new Set(readJSON<string[]>("fffshop:saved", []));
+        const opened = new Set(getClicks().map((c) => c.productId));
+        const fresh = d.picks.filter((p) => !saved.has(p.product.id));
+        const ordered = [
+          ...fresh.filter((p) => !opened.has(p.product.id)),
+          ...fresh.filter((p) => opened.has(p.product.id)),
+        ];
+        setPicks(ordered.slice(0, PICKS_SHOWN));
+      })
+      .catch(() => {
+        if (!ac.signal.aborted) setPicks([]);
+      })
+      .finally(() => {
+        done = !ac.signal.aborted;
+      });
+    return () => {
+      // Only an unfinished request (e.g. Strict Mode's double effect) is retried.
+      if (!done) {
+        ac.abort();
+        fetched.current = false;
+      }
+    };
+  }, [taste, hasTaste]);
+
+  if (cleared || !hasTaste || (picks !== null && picks.length === 0)) return null;
+
+  return (
+    <motion.section
+      aria-labelledby="for-you"
+      className="mt-12"
+      initial={{ opacity: 0, y: 16 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.5, ease: EASE }}
+    >
+      <div className="mb-6 flex items-end justify-between gap-4">
+        <div>
+          <h2 id="for-you" className="text-2xl font-bold tracking-tight">
+            Picked for you
+          </h2>
+          <p className="text-muted-ink mt-1 text-sm">
+            Based on what you’ve searched, opened and saved on this device.
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={() => {
+            clearTaste();
+            setCleared(true);
+          }}
+          className="text-ink shrink-0 rounded-full text-sm font-semibold underline underline-offset-4"
+        >
+          Start fresh
+        </button>
+      </div>
+      {picks === null ? (
+        <SkeletonGrid count={6} heading={false} />
+      ) : (
+        <ProductGrid
+          products={picks.map((p) => p.product)}
+          reasons={new Map(picks.map((p) => [p.product.id, p.reason]))}
+          query="for-you"
+          layoutScope="pick"
+        />
+      )}
+    </motion.section>
   );
 }
 
@@ -258,6 +358,10 @@ function Landing() {
 
         <motion.div {...leave} className="mt-8">
           <CategoryBar onSelect={go} delay={0.8} />
+        </motion.div>
+
+        <motion.div {...leave}>
+          <PicksShelf />
         </motion.div>
 
         <motion.div {...leave}>

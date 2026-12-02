@@ -17,6 +17,10 @@ type Props = {
   /** A pincode is set, so quick-commerce cards get "Near you". */
   hasPincode?: boolean;
   priorityFirst?: boolean;
+  /** Per-product reason badges (personal picks). */
+  reasons?: Map<string, string>;
+  /** Shared-layout scope; give a second grid on the same page its own. */
+  layoutScope?: string;
 };
 
 /**
@@ -29,6 +33,8 @@ export function ProductGrid({
   markLowest = false,
   hasPincode = false,
   priorityFirst,
+  reasons,
+  layoutScope,
 }: Props) {
   const saved = useSaved();
   return (
@@ -44,6 +50,8 @@ export function ProductGrid({
             nearYou={hasPincode && Boolean(getRetailer(p.retailerId)?.quickCommerce)}
             lowest={markLowest && i === 0}
             priority={priorityFirst && i < 4}
+            reason={reasons?.get(p.id) || undefined}
+            layoutScope={layoutScope}
           />
         ))}
       </AnimatePresence>

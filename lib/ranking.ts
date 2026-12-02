@@ -1,4 +1,5 @@
 import { normalize, tokens } from "./matching";
+import { isEmptyTaste, personalScore, type Taste } from "./personalize";
 import type { Mode, Product, ResultSection } from "./types";
 
 /** Jaccard similarity of two titles' word sets. */
@@ -28,10 +29,18 @@ export function dedupe(products: Product[]): Product[] {
   return [...byBrand.values()].flat();
 }
 
-const score = (p: Product) => p.curatedScore ?? 0;
+/**
+ * Turn a flat product list into the sections for a mode. With a taste
+ * summary, curated orderings lean towards the visitor's brands, tier and
+ * usual price (curation still leads; personal fit adds up to about +0.6).
+ * Price orderings ("Best deals", Budget mode) never change.
+ */
+export function rank(products: Product[], mode: Mode, taste?: Taste): ResultSection[] {
+  const personal = taste && !isEmptyTaste(taste) ? taste : undefined;
+  const boost = new Map<string, number>();
+  if (personal) for (const p of products) boost.set(p.id, 0.35 * personalScore(p, personal));
+  const score = (p: Product) => (p.curatedScore ?? 0) + (boost.get(p.id) ?? 0);
 
-/** Turn a flat product list into the sections for a mode. */
-export function rank(products: Product[], mode: Mode): ResultSection[] {
   const premium = products.filter((p) => p.tier === "premium");
 
   if (mode === "unique") {
