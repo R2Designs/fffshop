@@ -37,6 +37,7 @@
   --color-beurre: var(--beurre);
   --color-creme: var(--creme);
   --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-sora), var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
   --ease-vista: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -119,6 +120,31 @@ body {
   animation: vista-float 12s ease-in-out infinite;
 }
 
+/* ───────────────────────── Logo motion ─────────────────────────
+   Speed lines streak and the cart nudges forward on hover. */
+@keyframes vista-streak {
+  0% {
+    stroke-dashoffset: 0;
+  }
+  100% {
+    stroke-dashoffset: -24;
+  }
+}
+.vista-logo .vista-speed {
+  stroke-dasharray: 9 3;
+}
+.vista-logo .vista-cart {
+  transform: translate(9px, 0) skewX(-14deg); /* mirrors the SVG attribute so hover can tween */
+  transition: transform 0.4s var(--ease-vista);
+}
+.vista-logo:hover .vista-speed,
+a:focus-visible .vista-logo .vista-speed {
+  animation: vista-streak 0.5s linear infinite;
+}
+.vista-logo:hover .vista-cart {
+  transform: translate(11px, -1px) skewX(-18deg);
+}
+
 /* ───────────────────────── Skeleton shimmer ───────────────────────── */
 @keyframes vista-shimmer {
   0% {
@@ -148,7 +174,8 @@ body {
   .vista-gradient,
   .vista-orb,
   .vista-shimmer,
-  .vista-spin {
+  .vista-spin,
+  .vista-logo .vista-speed {
     animation: none !important;
   }
 }

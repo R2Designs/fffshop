@@ -30,7 +30,9 @@ Other scripts:
 | `pnpm format`    | Prettier (with Tailwind sort) |
 
 With no API keys, Vista uses a built-in sample catalogue (~150 listings across 8 categories and 13
-stores) with locally generated pastel placeholder images, so everything works offline.
+stores) with real public-domain (CC0) category photos stored in `public/products/` (sources in
+`public/products/CREDITS.md`), so everything works offline. They are generic photos per category, not the
+exact branded products; real listings will use images from the stores' APIs.
 
 ## Environment variables
 
@@ -57,7 +59,6 @@ app/
   api/trending/route.ts home-page shelf built from the same pipeline
   api/pincode/route.ts  reverse-geocode, only after "Use my location"
   go/[id]/route.ts      outbound click → log → linkWrapper → 302
-  ph/[file]/route.ts    pastel SVG placeholder images for the mock catalogue
 components/             SearchBar (segmented pill), CategoryBar, ModeTabs, ProductGrid, ProductCard,
                         PriceTag, MusicPlayer, Logo, SkeletonGrid, EmptyState, PincodeChip, Shell, Results
 lib/

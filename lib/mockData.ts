@@ -179,6 +179,9 @@ export function slugify(s: string): string {
     .replace(/^-|-$/g, "");
 }
 
+/** Number of photos per category in public/products (see CREDITS.md there). */
+const PHOTOS_PER_CATEGORY = 6;
+
 /** Round to a retail-looking price ending in 9 (e.g. 2,537 → 2,539). */
 function retailPrice(n: number): number {
   return Math.max(99, Math.round(n / 10) * 10 - 1);
@@ -187,7 +190,7 @@ function retailPrice(n: number): number {
 function build(): Product[] {
   const out: Product[] = [];
   for (const [category, rows] of Object.entries(SEED) as [Category, Row[]][]) {
-    for (const [title, brand, price, mrp, retailers, curated] of rows) {
+    rows.forEach(([title, brand, price, mrp, retailers, curated], row) => {
       retailers.split("|").forEach((retailerId, i) => {
         const retailer = getRetailer(retailerId);
         if (!retailer) throw new Error(`Unknown retailer in seed: ${retailerId}`);
@@ -201,7 +204,8 @@ function build(): Product[] {
           price: p,
           mrp: mrp > p ? mrp : undefined,
           currency: "INR",
-          imageUrl: `/ph/${category}-${h % 6}.svg`,
+          // Real CC0 category photos (public/products); the same product keeps one photo at every store.
+          imageUrl: `/products/${category}-${row % PHOTOS_PER_CATEGORY}.jpg`,
           productUrl: retailer.searchUrl(title),
           retailerId,
           tier: retailer.tier,
@@ -210,7 +214,7 @@ function build(): Product[] {
           curatedScore: curated,
         });
       });
-    }
+    });
   }
   return out;
 }

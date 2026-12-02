@@ -12,11 +12,10 @@ import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 import { queryCategories } from "@/lib/matching";
-import { clearRecentSearches, defaultMode, recordSearch, useRecentSearches } from "@/lib/taste";
+import { clearRecentSearches, recordSearch, useRecentSearches } from "@/lib/taste";
 import { isMode, type Mode, type Product } from "@/lib/types";
 import { CategoryBar } from "./CategoryBar";
 import { Logo } from "./Logo";
-import { ModeTabs } from "./ModeTabs";
 import { PincodeChip } from "./PincodeChip";
 import { ProductGrid } from "./ProductGrid";
 import { Results } from "./Results";
@@ -25,8 +24,8 @@ import { SkeletonGrid } from "./SkeletonGrid";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
-export function searchHref(q: string, mode = "all") {
-  return `/search?q=${encodeURIComponent(q)}&mode=${mode}`;
+export function searchHref(q: string) {
+  return `/search?q=${encodeURIComponent(q)}`;
 }
 
 /** New searches start at the top of the page (the shell persists, so Next won't scroll for us). */
@@ -118,7 +117,7 @@ function Landing() {
   // New searches open on the tab that suits this visitor's taste profile.
   const go = (q: string) => {
     toTop();
-    router.push(searchHref(q, defaultMode()));
+    router.push(searchHref(q));
   };
 
   return (
@@ -163,7 +162,7 @@ function Landing() {
 
           <motion.h1
             {...leave}
-            className="mx-auto max-w-4xl text-[2.5rem] leading-[1.05] font-extrabold tracking-[-0.035em] sm:text-6xl lg:text-7xl"
+            className="font-display mx-auto max-w-4xl text-[2.5rem] leading-[1.05] font-extrabold tracking-[-0.04em] sm:text-6xl lg:text-7xl"
           >
             {HEADLINE.map((w, i) => (
               <motion.span
@@ -269,7 +268,7 @@ function ResultsView() {
   const activeCategory = [...queryCategories(q)][0] ?? null;
   const newSearch = (nq: string) => {
     toTop();
-    router.push(searchHref(nq, mode));
+    router.push(searchHref(nq));
   };
 
   // Remember every query that reaches the results page (typed, chip or shared link).
@@ -309,11 +308,8 @@ function ResultsView() {
           <h1 className="text-xl font-bold tracking-tight sm:text-2xl">
             Results for <span className="text-rose-deep">“{q}”</span>
           </h1>
-          <div className="flex flex-wrap items-center gap-2">
-            <ModeTabs mode={mode} onChange={(m) => router.replace(searchHref(q, m), { scroll: false })} />
-            <div className="md:hidden">
-              <PincodeChip />
-            </div>
+          <div className="md:hidden">
+            <PincodeChip />
           </div>
         </motion.div>
         <Results q={q} mode={mode} />

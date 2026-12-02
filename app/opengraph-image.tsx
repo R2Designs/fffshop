@@ -21,10 +21,9 @@ export default function OgImage() {
       }}
     >
       {}
-      <img src={logoMarkDataUri()} width={150} height={200} alt="" />
-      <div style={{ fontSize: 120, fontStyle: "italic", letterSpacing: 8, marginTop: 16 }}>Vista</div>
-      <div style={{ fontSize: 36, marginTop: 8 }}>Tout ce que vous désirez, en un regard.</div>
-      <div style={{ fontSize: 26, marginTop: 6, color: "#685F72" }}>Everything you desire, at a glance.</div>
+      <img src={logoMarkDataUri()} width={260} height={200} alt="" />
+      <div style={{ fontSize: 130, fontWeight: 700, letterSpacing: -4, marginTop: 8 }}>vista</div>
+      <div style={{ fontSize: 40, marginTop: 8, color: "#444" }}>Everything you desire, at a glance.</div>
     </div>,
     size,
   );

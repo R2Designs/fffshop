@@ -178,7 +178,7 @@ export function Results({ q, mode }: { q: string; mode: Mode }) {
   }
 
   return (
-    <section id="results" role="tabpanel" aria-labelledby={`tab-${mode}`} aria-busy={loading}>
+    <section id="results" aria-label="Search results" aria-busy={loading}>
       <p aria-live="polite" className="sr-only">
         {announcement}
       </p>
