@@ -1,0 +1,83 @@
+import { readJSON, writeJSON } from "./storage";
+import type { Mode, Tier } from "./types";
+
+/**
+ * Personalisation v1: local only, no accounts, nothing sent to a server.
+ * Kept in one module so it can later move server-side and grow into a proper
+ * recommendation engine with the same API.
+ */
+
+const SEARCHES_KEY = "vista:searches";
+const CLICKS_KEY = "vista:clicks";
+const MAX_SEARCHES = 20;
+const MAX_CLICKS = 200;
+
+export interface ClickEvent {
+  productId: string;
+  retailerId: string;
+  tier: Tier;
+  price: number;
+  query?: string;
+  at: number;
+}
+
+/* ── Searches ─────────────────────────────────────────────────────────── */
+
+export function getRecentSearches(): string[] {
+  const list = readJSON<unknown>(SEARCHES_KEY, []);
+  return Array.isArray(list) ? list.filter((s): s is string => typeof s === "string") : [];
+}
+
+/** Most recent first, case-insensitively de-duplicated, capped at 20. */
+export function recordSearch(q: string): void {
+  const query = q.trim();
+  if (!query) return;
+  const rest = getRecentSearches().filter((s) => s.toLowerCase() !== query.toLowerCase());
+  writeJSON(SEARCHES_KEY, [query, ...rest].slice(0, MAX_SEARCHES));
+}
+
+export function clearRecentSearches(): void {
+  writeJSON(SEARCHES_KEY, []);
+}
+
+/* ── Clicks ───────────────────────────────────────────────────────────── */
+
+export function getClicks(): ClickEvent[] {
+  const list = readJSON<unknown>(CLICKS_KEY, []);
+  return Array.isArray(list) ? (list as ClickEvent[]) : [];
+}
+
+export function recordClick(e: Omit<ClickEvent, "at">): void {
+  const event: ClickEvent = { ...e, at: Date.now() };
+  writeJSON(CLICKS_KEY, [...getClicks(), event].slice(-MAX_CLICKS));
+  console.info("[vista] click", event);
+}
+
+/* ── Taste profile ────────────────────────────────────────────────────── */
+
+export interface TasteProfile {
+  clicks: number;
+  premiumClicks: number;
+  /** premium clicks / total clicks (0 when there are no clicks). */
+  premiumAffinity: number;
+}
+
+export function tasteProfile(clicks = getClicks()): TasteProfile {
+  const premiumClicks = clicks.filter((c) => c.tier === "premium").length;
+  return {
+    clicks: clicks.length,
+    premiumClicks,
+    premiumAffinity: clicks.length ? premiumClicks / clicks.length : 0,
+  };
+}
+
+/**
+ * Which tab a new search opens on: after 5+ clicks, > 0.6 premium affinity
+ * opens "Something Unique", < 0.3 opens "Budget", anything else "All".
+ */
+export function defaultMode(profile = tasteProfile()): Mode {
+  if (profile.clicks < 5) return "all";
+  if (profile.premiumAffinity > 0.6) return "unique";
+  if (profile.premiumAffinity < 0.3) return "budget";
+  return "all";
+}

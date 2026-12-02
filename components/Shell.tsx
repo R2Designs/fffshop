@@ -6,6 +6,10 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Suspense } from "react";
 import { Rooftops, Toile } from "./Background";
 import { Logo, LogoMark, Wordmark } from "./Logo";
+import { isMode, type Mode } from "@/lib/types";
+import { ModeTabs } from "./ModeTabs";
+import { PincodeChip } from "./PincodeChip";
+import { Results } from "./Results";
 import { SearchBar } from "./SearchBar";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
@@ -92,7 +96,8 @@ function ResultsView() {
   const router = useRouter();
   const params = useSearchParams();
   const q = params.get("q") ?? "";
-  const mode = params.get("mode") ?? "all";
+  const modeParam = params.get("mode");
+  const mode: Mode = isMode(modeParam) ? modeParam : "all";
   const present = useIsPresent();
 
   return (
@@ -103,7 +108,7 @@ function ResultsView() {
     >
       <Toile />
       <header className="sticky top-0 z-40 border-b border-white/50 bg-creme/55 backdrop-blur-xl">
-        <div className="mx-auto flex max-w-[1600px] items-center gap-3 px-4 py-3 sm:gap-5 sm:px-6">
+        <div className="mx-auto flex max-w-[1600px] flex-wrap items-center gap-x-3 gap-y-2.5 px-4 py-3 sm:gap-x-5 sm:px-6">
           <motion.div
             initial={{ opacity: 0, x: -12 }}
             animate={{ opacity: 1, x: 0, transition: { delay: 0.15, duration: 0.4, ease: EASE } }}
@@ -114,11 +119,26 @@ function ResultsView() {
               <Wordmark className="hidden text-2xl leading-none sm:inline" />
             </Link>
           </motion.div>
-          <SearchBar variant="header" defaultValue={q} onSubmit={(nq) => router.push(searchHref(nq, mode))} />
+          <div className="flex min-w-0 flex-1 justify-center xl:justify-start">
+            <SearchBar variant="header" defaultValue={q} onSubmit={(nq) => router.push(searchHref(nq, mode))} />
+          </div>
+          <motion.div
+            className="flex w-full flex-wrap items-center justify-between gap-2 xl:w-auto xl:justify-end xl:gap-3"
+            initial={{ opacity: 0, y: -6 }}
+            animate={{ opacity: 1, y: 0, transition: { delay: 0.2, duration: 0.4, ease: EASE } }}
+            exit={{ opacity: 0, transition: { duration: 0.2 } }}
+          >
+            <ModeTabs
+              mode={mode}
+              onChange={(m) => router.replace(searchHref(q, m), { scroll: false })}
+            />
+            <PincodeChip />
+          </motion.div>
         </div>
       </header>
-      <main id="main" className="mx-auto w-full max-w-[1600px] flex-1 px-4 py-8 sm:px-6">
-        <p className="text-muted-ink">Results for “{q}” appear here (phase 4).</p>
+      <main id="main" className="mx-auto w-full max-w-[1600px] flex-1 px-4 pb-8 pt-6 sm:px-6 sm:pt-8">
+        <h1 className="sr-only">Results for {q}</h1>
+        <Results q={q} mode={mode} />
       </main>
     </motion.div>
   );
