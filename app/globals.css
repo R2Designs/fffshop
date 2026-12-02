@@ -1,0 +1,123 @@
+@import "tailwindcss";
+
+/* ───────────────────────── Vista design tokens ───────────────────────── */
+:root {
+  --creme: #fbf7f1; /* background */
+  --blush: #f6d6d6;
+  --rose: #e8a9a9; /* accent */
+  --lavande: #dcd3f0;
+  --pistache: #d5e6d3;
+  --bleu-poudre: #cfe1f2;
+  --beurre: #f8ebc4;
+  --ink: #2e2a33; /* text */
+  --muted: #8a8193; /* decorative only: 3.4:1 on creme, too light for small text */
+  --muted-ink: #685f72; /* AA-safe muted text (5.2:1 on creme) */
+  --ease-vista: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@theme inline {
+  --color-creme: var(--creme);
+  --color-blush: var(--blush);
+  --color-rose: var(--rose);
+  --color-lavande: var(--lavande);
+  --color-pistache: var(--pistache);
+  --color-bleu-poudre: var(--bleu-poudre);
+  --color-beurre: var(--beurre);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-muted-ink: var(--muted-ink);
+  --font-serif: var(--font-cormorant), "Cormorant Garamond", Georgia, serif;
+  --font-sans: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
+  --ease-vista: cubic-bezier(0.22, 1, 0.36, 1);
+  --radius-tile: 24px;
+}
+
+html {
+  background: var(--creme);
+  color: var(--ink);
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  background: var(--creme);
+  color: var(--ink);
+  font-family: var(--font-sans);
+}
+
+::selection {
+  background: var(--blush);
+  color: var(--ink);
+}
+
+/* Rose focus ring with a thin ink halo so it still reads at 3:1 on creme. */
+:focus-visible {
+  outline: 3px solid var(--rose);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 1.5px var(--ink);
+}
+
+/* ───────────────────────── Background blobs ───────────────────────── */
+@keyframes vista-drift-a {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(12vw, 8vh, 0) scale(1.15); }
+}
+@keyframes vista-drift-b {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1.1); }
+  50% { transform: translate3d(-10vw, -6vh, 0) scale(0.9); }
+}
+@keyframes vista-drift-c {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(0.95); }
+  50% { transform: translate3d(6vw, -10vh, 0) scale(1.2); }
+}
+.vista-blob {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(70px);
+  opacity: 0.55;
+  will-change: transform;
+}
+.vista-blob-a { animation: vista-drift-a 26s var(--ease-vista) infinite; }
+.vista-blob-b { animation: vista-drift-b 22s var(--ease-vista) infinite; }
+.vista-blob-c { animation: vista-drift-c 30s var(--ease-vista) infinite; }
+
+/* ───────────────────────── Skeleton shimmer ───────────────────────── */
+@keyframes vista-shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+.vista-shimmer {
+  background: linear-gradient(
+    100deg,
+    var(--blush) 20%,
+    var(--lavande) 40%,
+    var(--bleu-poudre) 55%,
+    var(--blush) 80%
+  );
+  background-size: 200% 100%;
+  animation: vista-shimmer 2.2s linear infinite;
+  opacity: 0.6;
+}
+
+/* ───────────────────────── Vinyl spin ───────────────────────── */
+@keyframes vista-spin {
+  to { transform: rotate(360deg); }
+}
+.vista-spin { animation: vista-spin 4s linear infinite; }
+
+/* Café-awning stripes used by the active mode pill */
+.vista-awning {
+  background-image: repeating-linear-gradient(
+    90deg,
+    var(--blush) 0 10px,
+    var(--creme) 10px 20px
+  );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vista-blob,
+  .vista-shimmer,
+  .vista-spin {
+    animation: none !important;
+  }
+  html { scroll-behavior: auto; }
+}

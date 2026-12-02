@@ -1,0 +1,10 @@
+import { ImageResponse } from "next/og";
+import { IconTile } from "@/lib/brandImage";
+
+// 180px Apple touch icon.
+export const size = { width: 180, height: 180 };
+export const contentType = "image/png";
+
+export default function AppleIcon() {
+  return new ImageResponse(<IconTile size={180} />, size);
+}
