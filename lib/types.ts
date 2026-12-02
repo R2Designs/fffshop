@@ -49,13 +49,20 @@ export interface ResultSection {
   products: Product[];
 }
 
+/** A section as the search API returns it: one page of products plus where to continue. */
+export interface PagedSection extends ResultSection {
+  /** Products in the whole section, not just this page. */
+  total: number;
+  /** Opaque; pass back as `cursor` for the next page. null when there is no more. */
+  nextCursor: string | null;
+}
+
 export interface SearchResponse {
   query: string;
   mode: Mode;
-  page: number;
-  pageSize: number;
+  /** Products across every section. */
   total: number;
-  hasMore: boolean;
-  sections: ResultSection[];
+  /** First page of each section, or just the requested section when `cursor` was sent. */
+  sections: PagedSection[];
   tookMs: number;
 }
