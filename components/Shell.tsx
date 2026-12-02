@@ -136,10 +136,7 @@ function Landing() {
           <Link href="/privacy" className="hover:bg-soft hidden rounded-full px-4 py-2.5 sm:block">
             Privacy
           </Link>
-<<<<<<< HEAD
           <SavedLink />
-=======
->>>>>>> origin/main
           <div className="ml-1">
             <AccountButton />
           </div>
@@ -307,12 +304,8 @@ function ResultsView() {
         <div className="flex min-w-0 flex-1 justify-center">
           <SearchBar variant="header" defaultValue={q} onSubmit={newSearch} />
         </div>
-<<<<<<< HEAD
         <div className="flex shrink-0 items-center justify-end gap-1">
           <SavedLink />
-=======
-        <div className="flex shrink-0 justify-end lg:w-[104px]">
->>>>>>> origin/main
           <AccountButton />
         </div>
       </SiteHeader>
