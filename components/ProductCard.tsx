@@ -164,7 +164,7 @@ export function ProductCard({ product: p, index, query, saved, nearYou, lowest, 
       <motion.button
         type="button"
         onClick={() => {
-          if (toggleSaved(p.id)) setBurst((n) => n + 1);
+          if (toggleSaved(p)) setBurst((n) => n + 1);
         }}
         whileTap={{ scale: 0.8 }}
         aria-pressed={saved}
