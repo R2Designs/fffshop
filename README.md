@@ -119,14 +119,14 @@ longer than 9 hours, because they expire after about 10).
 
 ### Provider status
 
-| Source                 | Status                                                                                                   |
-| ---------------------- | -------------------------------------------------------------------------------------------------------- |
-| Sample catalogue       | Working                                                                                                  |
-| Amazon Creators API    | Stub, disabled until keys exist. `AMAZON_ASSOCIATE_TAG` already tags outbound amazon.in links            |
-| Flipkart Affiliate API | Implemented against the documented response shape; verify field names once your account is approved      |
-| Affiliate feeds        | Stub (choose a network first)                                                                            |
-| IKEA India            | Sample listings only. IKEA has no public product API; its affiliate programme runs through EarnKaro (≈5%). Live IKEA data needs a feed from the network or IKEA |
-| Cuelinks links         | Uses the Link Kit redirect format; confirm it in your Cuelinks dashboard. The API-based links are a TODO |
+| Source                 | Status                                                                                                                                                          |
+| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Sample catalogue       | Working                                                                                                                                                         |
+| Amazon Creators API    | Stub, disabled until keys exist. `AMAZON_ASSOCIATE_TAG` already tags outbound amazon.in links                                                                   |
+| Flipkart Affiliate API | Implemented against the documented response shape; verify field names once your account is approved                                                             |
+| Affiliate feeds        | Stub (choose a network first)                                                                                                                                   |
+| IKEA India             | Sample listings only. IKEA has no public product API; its affiliate programme runs through EarnKaro (≈5%). Live IKEA data needs a feed from the network or IKEA |
+| Cuelinks links         | Uses the Link Kit redirect format; confirm it in your Cuelinks dashboard. The API-based links are a TODO                                                        |
 
 ## Ambient music
 

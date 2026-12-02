@@ -5,8 +5,8 @@ import { useEffect, useId, useRef, useState } from "react";
 import { clearPincode, isValidPincode, setPincode, usePincode } from "@/lib/pincode";
 
 type Props = {
-  /** "segment" sits inside the search pill; "chip" is a standalone pill. */
-  variant?: "segment" | "chip";
+  /** "segment": two-line, inside the hero pill. "inline": one line, inside the header pill. "chip": standalone. */
+  variant?: "segment" | "inline" | "chip";
   onOpenChange?: (open: boolean) => void;
 };
 
@@ -124,14 +124,31 @@ export function PincodeChip({ variant = "chip", onOpenChange }: Props) {
 
   return (
     <div className="relative">
-      {variant === "segment" ? (
+      {variant === "inline" ? (
         <button
           ref={triggerRef}
           type="button"
           onClick={toggle}
           aria-expanded={open}
           aria-controls={panelId}
-          className="flex flex-col items-start rounded-full px-6 py-2 text-left"
+          aria-label={`Deliver to: ${pincode ?? "add pincode"}`}
+          className={`hover:bg-soft flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-medium whitespace-nowrap transition-colors ${
+            open ? "bg-soft" : ""
+          } ${pincode ? "text-ink" : "text-muted-ink"}`}
+        >
+          {pin}
+          {pincode ?? "Pincode"}
+        </button>
+      ) : variant === "segment" ? (
+        <button
+          ref={triggerRef}
+          type="button"
+          onClick={toggle}
+          aria-expanded={open}
+          aria-controls={panelId}
+          className={`hover:bg-soft flex flex-col items-start rounded-full px-5 py-1.5 text-left transition-colors ${
+            open ? "bg-soft" : ""
+          }`}
         >
           <span className="text-xs font-semibold">Deliver to</span>
           <span className={`text-sm whitespace-nowrap ${pincode ? "text-ink" : "text-muted-ink"}`}>

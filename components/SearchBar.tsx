@@ -151,7 +151,8 @@ export function SearchBar({ variant, defaultValue = "", onSubmit }: Props) {
   };
 
   const pillActive = active !== null;
-  const showLabel = active === "what" || (hero && value.length > 0);
+  // Only the roomy hero button grows a label; the header keeps a neat icon button.
+  const showLabel = hero && (active === "what" || value.length > 0);
   const recentItems = items.filter((i) => i.kind !== "category");
   const catItems = items.filter((i) => i.kind === "category");
   const indexOf = (it: Item) => items.indexOf(it);
@@ -165,43 +166,39 @@ export function SearchBar({ variant, defaultValue = "", onSubmit }: Props) {
         go(value);
       }}
       transition={{ layout: { type: "spring", stiffness: 240, damping: 30, mass: 0.9 } }}
-      className={`relative isolate w-full rounded-full text-left ${hero ? "max-w-[840px] p-[3px]" : "max-w-[640px] p-[2px]"}`}
+      className={`relative isolate w-full rounded-full p-[1.5px] text-left ${hero ? "max-w-[820px]" : "max-w-[600px]"}`}
     >
-      {/* Rotating pastel ring (the form's padding shows it as a border) plus a soft glow. */}
+      {/* Thin rotating pastel border: always on in the hero, only while focused in the header. */}
       <span
         aria-hidden
-        className={`vista-ring absolute inset-0 -z-10 rounded-full ${pillActive ? "vista-ring-fast" : ""}`}
+        className={`vista-ring absolute inset-0 -z-10 rounded-full transition-opacity duration-300 ${
+          pillActive ? "opacity-100" : hero ? "opacity-70" : "opacity-0"
+        }`}
       />
+      {/* Soft halo while focused. */}
       <span
         aria-hidden
-        className={`vista-ring absolute -z-20 rounded-full blur-xl transition-opacity duration-500 ${
-          hero ? "-inset-2" : "-inset-1"
-        } ${pillActive ? "vista-ring-fast opacity-90" : hero ? "opacity-70" : "opacity-0"}`}
+        className={`vista-ring absolute -inset-1 -z-20 rounded-full blur-lg transition-opacity duration-300 ${
+          pillActive ? "opacity-40" : "opacity-0"
+        }`}
       />
 
       <div
-        className={`relative flex items-center rounded-full transition-colors duration-300 ${
-          pillActive ? "bg-soft" : "bg-white"
-        } ${hero ? "p-2" : "p-1.5"}`}
+        className={`relative flex items-center rounded-full bg-white transition-shadow duration-300 ${
+          pillActive || hero ? "" : "ring-1 ring-black/10"
+        } ${
+          pillActive
+            ? "shadow-[0_12px_32px_-14px_rgba(0,0,0,0.3)]"
+            : "shadow-[0_2px_10px_rgba(0,0,0,0.06)] hover:shadow-[0_6px_20px_-6px_rgba(0,0,0,0.18)]"
+        } ${hero ? "py-1.5 pr-1.5 pl-2" : "py-1 pr-1 pl-1.5"}`}
       >
         {/* "What" segment */}
         <label
-          className={`relative flex min-w-0 flex-1 cursor-text flex-col justify-center rounded-full ${
-            hero ? "px-6 py-2" : "px-4 py-1"
+          className={`relative flex min-w-0 flex-1 cursor-text flex-col justify-center ${
+            hero ? "px-5 py-1.5" : "px-3 py-1.5"
           }`}
         >
-          {active === "what" && (
-            <motion.span
-              layoutId={`seg-highlight-${variant}`}
-              className="absolute inset-0 rounded-full bg-white shadow-[0_6px_20px_-4px_rgba(0,0,0,0.18)]"
-              transition={SPRING}
-            />
-          )}
-          {hero && (
-            <span className="relative text-[11px] font-bold tracking-[0.08em] text-black/70 uppercase">
-              What are you looking for?
-            </span>
-          )}
+          {hero && <span className="text-ink relative text-xs font-semibold">What are you looking for?</span>}
           <span className="relative flex items-center gap-2">
             {!hero && (
               <svg
@@ -264,7 +261,7 @@ export function SearchBar({ variant, defaultValue = "", onSubmit }: Props) {
               )}
             </span>
             <AnimatePresence>
-              {value && (
+              {value && active === "what" && (
                 <motion.button
                   type="button"
                   initial={{ opacity: 0, scale: 0.6, rotate: -90 }}
@@ -299,18 +296,12 @@ export function SearchBar({ variant, defaultValue = "", onSubmit }: Props) {
         </label>
 
         {/* "Deliver to" segment (desktop; on phones it's a chip outside the pill) */}
-        <span aria-hidden className={`bg-line hidden h-8 w-px md:block ${pillActive ? "opacity-0" : ""}`} />
+        <span aria-hidden className={`bg-line hidden w-px md:block ${hero ? "h-9" : "h-6"}`} />
         <div className="relative hidden md:block">
-          {active === "pin" && (
-            <motion.span
-              layoutId={`seg-highlight-${variant}`}
-              className="absolute inset-0 rounded-full bg-white shadow-[0_6px_20px_-4px_rgba(0,0,0,0.18)]"
-              transition={SPRING}
-            />
-          )}
-          <div className="relative">
-            <PincodeChip variant="segment" onOpenChange={(o) => setActive(o ? "pin" : null)} />
-          </div>
+          <PincodeChip
+            variant={hero ? "segment" : "inline"}
+            onOpenChange={(o) => setActive(o ? "pin" : null)}
+          />
         </div>
 
         {/* Black search button: grows a label while the pill is active, with a sheen on hover. */}
@@ -321,8 +312,8 @@ export function SearchBar({ variant, defaultValue = "", onSubmit }: Props) {
           whileHover={{ scale: 1.05 }}
           whileTap={{ scale: 0.92 }}
           aria-label="Search"
-          className={`group/btn relative ml-1 flex shrink-0 items-center justify-center gap-2 overflow-hidden rounded-full bg-[#111] font-semibold text-white shadow-[0_8px_20px_-8px_rgba(0,0,0,0.6)] ${
-            hero ? "h-[52px] min-w-[52px] px-4" : "h-9 min-w-9 px-2.5"
+          className={`group/btn relative ml-1 flex shrink-0 items-center justify-center gap-2 overflow-hidden rounded-full bg-[#111] font-semibold text-white ${
+            hero ? "h-12 min-w-12 px-3.5 text-[15px]" : "h-9 w-9"
           }`}
         >
           <span
