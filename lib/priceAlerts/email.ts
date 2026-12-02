@@ -67,15 +67,15 @@ export function renderAlertEmail(items: DropItem[]): AlertEmail {
   const html = `<!doctype html><html><body style="margin:0;background:#FBF8F4">
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:28px 16px">
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#fff;border-radius:24px;padding:28px">
-    <tr><td style="font-family:Georgia,serif;font-size:26px;color:#2B2523">fffshop</td></tr>
+    <tr><td style="font-family:Georgia,serif;font-size:26px;color:#2B2523">goshopp</td></tr>
     <tr><td style="font-family:-apple-system,Segoe UI,Helvetica,Arial,sans-serif;color:#2B2523;font-size:15px;padding-top:14px">
       ${esc(greeting)} ${intro}
       <span style="color:#7A706B">Prices can change quickly, so check the store before you buy.</span></td></tr>
     ${rows}
     <tr><td style="font-family:-apple-system,Segoe UI,Helvetica,Arial,sans-serif;color:#7A706B;font-size:12px;padding-top:18px;line-height:1.5">
-      You get these because you turned on price alerts for items in your fffshop wishlist.
+      You get these because you turned on price alerts for items in your goshopp wishlist.
       <a href="${esc(unsubscribeUrl)}" style="color:#7A706B">Stop all price alerts</a>.
-      fffshop may earn a commission when you buy through these links.</td></tr>
+      goshopp may earn a commission when you buy through these links.</td></tr>
   </table></td></tr></table></body></html>`;
 
   const text = [
@@ -102,7 +102,7 @@ export async function sendEmail(mail: AlertEmail, signal?: AbortSignal): Promise
     return "logged";
   }
   // Resend's shared test sender only delivers to the Resend account owner; set a verified domain for real use.
-  const from = process.env.ALERTS_FROM_EMAIL || "fffshop <onboarding@resend.dev>";
+  const from = process.env.ALERTS_FROM_EMAIL || "goshopp <onboarding@resend.dev>";
   // Optional: where replies go (e.g. a personal inbox), since the sender domain may have no mailbox.
   const replyTo = process.env.ALERTS_REPLY_TO?.trim();
   const res = await fetch("https://api.resend.com/emails", {

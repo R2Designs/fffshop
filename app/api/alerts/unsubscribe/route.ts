@@ -6,11 +6,11 @@ export const dynamic = "force-dynamic";
 
 function page(title: string, body: string, status = 200) {
   const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>${title} · fffshop</title><meta name="robots" content="noindex"></head>
+<title>${title} · goshopp</title><meta name="robots" content="noindex"></head>
 <body style="margin:0;min-height:100vh;display:grid;place-items:center;background:#FBF8F4;color:#2B2523;font-family:-apple-system,Segoe UI,Helvetica,Arial,sans-serif;padding:16px">
 <main style="max-width:420px;background:#fff;border-radius:24px;padding:28px;text-align:center">
 <h1 style="font-family:Georgia,serif;font-weight:400;font-size:24px;margin:0 0 10px">${title}</h1>${body}
-<p style="margin-top:20px"><a href="/" style="color:#7A706B">Back to fffshop</a></p></main></body></html>`;
+<p style="margin-top:20px"><a href="/" style="color:#7A706B">Back to goshopp</a></p></main></body></html>`;
   return new Response(html, {
     status,
     headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" },

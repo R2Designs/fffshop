@@ -48,5 +48,5 @@ export class LRUCache<V> {
 /** Keep one instance per process, surviving Next.js dev hot reloads. */
 export function singleton<T>(key: string, create: () => T): T {
   const g = globalThis as unknown as Record<string, T | undefined>;
-  return (g[`__fffshop_${key}`] ??= create());
+  return (g[`__goshopp_${key}`] ??= create());
 }

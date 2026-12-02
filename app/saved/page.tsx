@@ -4,7 +4,7 @@ import { SavedView } from "@/components/SavedView";
 
 export const metadata: Metadata = {
   title: "Saved",
-  description: "Everything you’ve hearted on fffshop, ready to share.",
+  description: "Everything you’ve hearted on goshopp, ready to share.",
   robots: { index: false, follow: false },
 };
 

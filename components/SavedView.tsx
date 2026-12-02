@@ -143,7 +143,7 @@ function SharePanel({ items }: { items: SavedProduct[] }) {
   const create = async () => {
     const ok = await run("Creating your link…", async () => {
       const id = await publishShare(items, {
-        title: title.trim() || "My fffshop wishlist",
+        title: title.trim() || "My goshopp wishlist",
         ownerName: ownerName.trim() || undefined,
       });
       await copy(shareUrl(id));
@@ -271,7 +271,7 @@ function SharePanel({ items }: { items: SavedProduct[] }) {
                 value={title}
                 maxLength={60}
                 onChange={(e) => setTitle(e.target.value)}
-                placeholder="My fffshop wishlist"
+                placeholder="My goshopp wishlist"
                 className="border-line focus:border-ink mt-1 w-full rounded-xl border px-3.5 py-2.5 font-normal outline-none"
               />
             </label>

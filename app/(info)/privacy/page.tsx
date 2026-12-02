@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 
 export const metadata: Metadata = {
   title: "Privacy",
-  description: "What fffshop stores, where, and why. Short version: very little, and only on your device.",
+  description: "What goshopp stores, where, and why. Short version: very little, and only on your device.",
 };
 
 const contactEmail = process.env.NEXT_PUBLIC_CONTACT_EMAIL;
@@ -12,13 +12,13 @@ export default function PrivacyPage() {
     <>
       <h1>Privacy</h1>
       <p>
-        The short version: you can use fffshop without an account, and then the little it remembers stays in
+        The short version: you can use goshopp without an account, and then the little it remembers stays in
         your own browser. If you sign in with Google, the same things are kept with your account so they
         follow you across devices.
       </p>
 
       <h2>What we keep on your device</h2>
-      <p>fffshop uses your browser’s localStorage (not cookies) to remember:</p>
+      <p>goshopp uses your browser’s localStorage (not cookies) to remember:</p>
       <ul>
         <li>
           <strong>Your last 20 searches</strong>, shown as “Recent searches” on the home page.
@@ -58,7 +58,7 @@ export default function PrivacyPage() {
 
       <h2>Location (optional)</h2>
       <p>
-        fffshop never asks for your location on its own. If you tap <em>Use my location</em> in the “Deliver
+        goshopp never asks for your location on its own. If you tap <em>Use my location</em> in the “Deliver
         to” chip, your browser asks for permission. If you allow it, we send your approximate coordinates
         (rounded to about 100 metres) once to our server, which looks up the pincode with OpenStreetMap’s
         Nominatim service. We keep only the pincode, on your device. The coordinates are not stored or logged.
@@ -71,9 +71,9 @@ export default function PrivacyPage() {
 
       <h2>When you click a product</h2>
       <p>
-        Clicks go through a short fffshop link (<code>/go/…</code>) that records an anonymous count (which
+        Clicks go through a short goshopp link (<code>/go/…</code>) that records an anonymous count (which
         product and store, not who you are), then sends you to the store. That link may add an affiliate tag
-        so the store knows fffshop referred you. From then on, the store’s own privacy policy applies.
+        so the store knows goshopp referred you. From then on, the store’s own privacy policy applies.
       </p>
 
       <h2>Server logs</h2>

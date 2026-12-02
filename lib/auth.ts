@@ -8,7 +8,7 @@ import { SITE_URL } from "./site";
 
 /**
  * Accounts are optional: sign-in turns on only when a database and Google
- * OAuth credentials are configured. Without them fffshop stays anonymous and
+ * OAuth credentials are configured. Without them goshopp stays anonymous and
  * everything keeps living in localStorage.
  */
 export function isAuthConfigured(): boolean {
@@ -21,7 +21,7 @@ export function isAuthConfigured(): boolean {
 
 function createAuth() {
   return betterAuth({
-    appName: "fffshop",
+    appName: "goshopp",
     baseURL: process.env.BETTER_AUTH_URL ?? SITE_URL,
     secret: process.env.BETTER_AUTH_SECRET,
     database: drizzleAdapter(getDb(), { provider: "pg", schema, usePlural: true }),

@@ -7,7 +7,7 @@ export function PageFrame({ children, action }: { children: React.ReactNode; act
     <div className="flex flex-1 flex-col">
       <header className="sticky top-0 z-40 bg-white/90 shadow-[0_1px_0_#ebebeb] backdrop-blur-xl">
         <div className="mx-auto flex h-[72px] max-w-[1760px] items-center justify-between gap-4 px-4 sm:px-6 lg:h-20 lg:px-10">
-          <Link href="/" aria-label="fffshop home" className="shrink-0 rounded-xl">
+          <Link href="/" aria-label="goshopp home" className="shrink-0 rounded-xl">
             <Logo size="sm" />
           </Link>
           {action ?? (
@@ -17,7 +17,7 @@ export function PageFrame({ children, action }: { children: React.ReactNode; act
           )}
         </div>
       </header>
-      <div aria-hidden className="fffshop-gradient h-32 opacity-60 sm:h-40" />
+      <div aria-hidden className="goshopp-gradient h-32 opacity-60 sm:h-40" />
       <main id="main" className="mx-auto -mt-20 w-full max-w-[1760px] flex-1 px-4 sm:-mt-24 sm:px-6 lg:px-10">
         {children}
       </main>

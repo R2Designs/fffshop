@@ -9,7 +9,7 @@ import type { Product, SearchOptions, SearchProvider } from "../types";
  * Env:
  *   AMAZON_CREATORS_CREDENTIAL_ID      Creators API credential id
  *   AMAZON_CREATORS_CREDENTIAL_SECRET  Creators API credential secret
- *   AMAZON_ASSOCIATE_TAG               Associates tracking tag, e.g. "fffshop-21"
+ *   AMAZON_ASSOCIATE_TAG               Associates tracking tag, e.g. "goshopp-21"
  *   AMAZON_MARKETPLACE                 defaults to "www.amazon.in"
  *
  * TODO(amazon): implement search once API access is approved:

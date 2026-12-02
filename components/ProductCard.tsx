@@ -147,7 +147,7 @@ export function ProductCard({
             )}
             {!lowest && !reason && pick && (
               <span className="text-ink rounded-full bg-white/95 px-2.5 py-1 text-[11px] font-bold shadow-sm">
-                fffshop pick
+                goshopp pick
               </span>
             )}
             {nearYou && (

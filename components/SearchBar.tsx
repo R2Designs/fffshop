@@ -54,7 +54,7 @@ type Props = {
 /**
  * Segmented search pill with a rotating pastel ring, a sliding placeholder,
  * and a keyboard-friendly suggestions panel (recent searches + categories).
- * It shares `layoutId="fffshop-searchbar"` between the home hero and the sticky
+ * It shares `layoutId="goshopp-searchbar"` between the home hero and the sticky
  * results header, so it physically morphs between the two positions.
  *
  * Keyboard: "/" focuses, ↑/↓ move through suggestions, Enter searches, Esc closes/clears.
@@ -159,7 +159,7 @@ export function SearchBar({ variant, defaultValue = "", onSubmit }: Props) {
 
   return (
     <motion.form
-      layoutId="fffshop-searchbar"
+      layoutId="goshopp-searchbar"
       role="search"
       onSubmit={(e) => {
         e.preventDefault();
@@ -171,14 +171,14 @@ export function SearchBar({ variant, defaultValue = "", onSubmit }: Props) {
       {/* Thin rotating pastel border: always on in the hero, only while focused in the header. */}
       <span
         aria-hidden
-        className={`fffshop-ring absolute inset-0 -z-10 rounded-full transition-opacity duration-300 ${
+        className={`goshopp-ring absolute inset-0 -z-10 rounded-full transition-opacity duration-300 ${
           pillActive ? "opacity-100" : hero ? "opacity-70" : "opacity-0"
         }`}
       />
       {/* Soft halo while focused. */}
       <span
         aria-hidden
-        className={`fffshop-ring absolute -inset-1 -z-20 rounded-full blur-lg transition-opacity duration-300 ${
+        className={`goshopp-ring absolute -inset-1 -z-20 rounded-full blur-lg transition-opacity duration-300 ${
           pillActive ? "opacity-40" : "opacity-0"
         }`}
       />

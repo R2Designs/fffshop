@@ -37,7 +37,7 @@ function drifted(p: Product, now = new Date()): Product {
  */
 export const mockProvider: SearchProvider = {
   id: "mock",
-  name: "fffshop sample catalogue",
+  name: "goshopp sample catalogue",
   tier: "everyday",
   enabled: () => process.env.FFFSHOP_DISABLE_MOCK !== "1",
   async search(q: string, { limit, signal }: SearchOptions): Promise<Product[]> {

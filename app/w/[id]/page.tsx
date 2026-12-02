@@ -23,7 +23,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const share = await loadShare((await params).id);
   if (!share) return { title: "Wishlist not found", robots: { index: false, follow: false } };
   const by = share.ownerName ? ` by ${share.ownerName}` : "";
-  const description = `${share.items.length} ${share.items.length === 1 ? "thing" : "things"} on ${share.ownerName ? `${share.ownerName}’s` : "a"} fffshop wishlist.`;
+  const description = `${share.items.length} ${share.items.length === 1 ? "thing" : "things"} on ${share.ownerName ? `${share.ownerName}’s` : "a"} goshopp wishlist.`;
   return {
     title: `${share.title}${by}`,
     description,

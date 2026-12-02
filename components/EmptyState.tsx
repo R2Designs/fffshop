@@ -60,7 +60,7 @@ export function ErrorState({ onRetry }: { onRetry: () => void }) {
       <button
         type="button"
         onClick={onRetry}
-        className="fffshop-button mt-6 rounded-full px-6 py-2.5 font-semibold transition-transform hover:-translate-y-0.5"
+        className="goshopp-button mt-6 rounded-full px-6 py-2.5 font-semibold transition-transform hover:-translate-y-0.5"
       >
         Try again
       </button>

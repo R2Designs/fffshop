@@ -37,7 +37,7 @@ const clip = (s: string, n: number) =>
 export function parseShareInput(body: unknown): ShareInput | string {
   if (!body || typeof body !== "object") return "Invalid request.";
   const o = body as Record<string, unknown>;
-  const title = clip(typeof o.title === "string" ? o.title : "", SHARE_LIMITS.title) || "My fffshop wishlist";
+  const title = clip(typeof o.title === "string" ? o.title : "", SHARE_LIMITS.title) || "My goshopp wishlist";
   const ownerName =
     typeof o.ownerName === "string" ? clip(o.ownerName, SHARE_LIMITS.ownerName) || undefined : undefined;
   if (!Array.isArray(o.items)) return "Invalid request.";
