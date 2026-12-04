@@ -7,6 +7,8 @@ import { ProductGrid } from "@/components/ProductGrid";
 import { StoreSearchLinks } from "@/components/StoreSearchLinks";
 import { getGuide, GUIDES } from "@/lib/guides";
 import { getGuidePicks } from "@/lib/guidePicks";
+import { getMockProduct } from "@/lib/mockData";
+import { getRetailer } from "@/lib/retailers";
 import { SITE_URL } from "@/lib/site";
 
 // Pre-render every guide at build time and refresh the picks daily.
@@ -48,17 +50,72 @@ export default async function GuidePage({ params }: Props) {
   const sections = await getGuidePicks(guide.query);
   const lower = guide.name.toLowerCase();
   const others = GUIDES.filter((g) => g.slug !== guide.slug);
+  const url = `${SITE_URL}/best/${guide.slug}`;
+  // Only real store listings go into structured data; sample catalogue items are never described as offers.
+  const listed = sections.flatMap((s) => s.products).filter((p) => !getMockProduct(p.id));
 
   return (
     <PageFrame>
       <JsonLd
         data={{
           "@context": "https://schema.org",
-          "@type": "BreadcrumbList",
-          itemListElement: [
-            { "@type": "ListItem", position: 1, name: "goshopp", item: `${SITE_URL}/` },
-            { "@type": "ListItem", position: 2, name: "Shopping guides", item: `${SITE_URL}/best` },
-            { "@type": "ListItem", position: 3, name: guide.name, item: `${SITE_URL}/best/${guide.slug}` },
+          "@graph": [
+            {
+              "@type": "BreadcrumbList",
+              itemListElement: [
+                { "@type": "ListItem", position: 1, name: "goshopp", item: `${SITE_URL}/` },
+                { "@type": "ListItem", position: 2, name: "Shopping guides", item: `${SITE_URL}/best` },
+                { "@type": "ListItem", position: 3, name: guide.name, item: url },
+              ],
+            },
+            {
+              "@type": "WebPage",
+              "@id": `${url}#webpage`,
+              url,
+              name: `Best ${lower} in India`,
+              description: guide.description,
+              inLanguage: "en-IN",
+              isPartOf: { "@id": `${SITE_URL}/#website` },
+              about: { "@type": "Thing", name: guide.name },
+              audience: { "@type": "Audience", geographicArea: { "@type": "Country", name: "India" } },
+              ...(listed.length ? { mainEntity: { "@id": `${url}#picks` } } : {}),
+            },
+            {
+              "@type": "FAQPage",
+              "@id": `${url}#faq`,
+              mainEntity: guide.faqs.map((f) => ({
+                "@type": "Question",
+                name: f.q,
+                acceptedAnswer: { "@type": "Answer", text: f.a },
+              })),
+            },
+            ...(listed.length
+              ? [
+                  {
+                    "@type": "ItemList",
+                    "@id": `${url}#picks`,
+                    name: `Best ${lower} in India: picks from luxury, everyday and budget stores`,
+                    numberOfItems: listed.length,
+                    itemListElement: listed.map((p, i) => ({
+                      "@type": "ListItem",
+                      position: i + 1,
+                      item: {
+                        "@type": "Product",
+                        name: p.title,
+                        ...(p.brand ? { brand: { "@type": "Brand", name: p.brand } } : {}),
+                        image: p.imageUrl,
+                        offers: {
+                          "@type": "Offer",
+                          price: p.price,
+                          priceCurrency: "INR",
+                          url: p.productUrl,
+                          seller: { "@type": "Organization", name: getRetailer(p.retailerId)?.name },
+                        },
+                      },
+                    })),
+                  },
+                ]
+              : []),
           ],
         }}
       />
