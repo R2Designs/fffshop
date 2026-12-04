@@ -28,8 +28,10 @@ export const amazonAssociatesWrapper: LinkWrapper = {
 /**
  * Cuelinks deep links. Env: CUELINKS_PUBLISHER_ID (required), CUELINKS_API_KEY.
  *
- * Uses the Cuelinks "Link Kit" redirect format. Verify the exact format in your
- * Cuelinks dashboard (Tools → Link Kit) after sign-up.
+ * CUELINKS_PUBLISHER_ID is the channel ID from Cuelinks → Account → My Channels
+ * (the same number as `cId` in the JavaScript install snippet). Links use the
+ * format the Cuelinks dashboard's Link Kit generates:
+ * https://linksredirect.com/?cid=<channel id>&source=linkkit&url=<encoded url>
  * TODO(cuelinks): with CUELINKS_API_KEY set, switch to the Cuelinks link API to
  * create short tracked links (and sub-ids per click) instead of the redirect format.
  */
@@ -39,7 +41,7 @@ export const cuelinksWrapper: LinkWrapper = {
   accepts: () => true,
   wrap(url) {
     const pub = process.env.CUELINKS_PUBLISHER_ID!;
-    return `https://linksredirect.com/?pub_id=${encodeURIComponent(pub)}&source=linkkit&url=${encodeURIComponent(url.toString())}`;
+    return `https://linksredirect.com/?cid=${encodeURIComponent(pub)}&source=linkkit&url=${encodeURIComponent(url.toString())}`;
   },
 };
 
