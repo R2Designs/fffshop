@@ -42,8 +42,11 @@ export const metadata: Metadata = {
   verification: {
     // Set GOOGLE_SITE_VERIFICATION to verify in Google Search Console with a meta tag (DNS works too).
     ...(process.env.GOOGLE_SITE_VERIFICATION ? { google: process.env.GOOGLE_SITE_VERIFICATION } : {}),
-    // Admitad (Mitgo) site ownership check.
-    other: { "mitgo-verification": "32de8b5b-4b44-4034-80fb-ed8392d639d8" },
+    // Affiliate network site ownership checks: Admitad (Mitgo) and Cuelinks.
+    other: {
+      "mitgo-verification": "32de8b5b-4b44-4034-80fb-ed8392d639d8",
+      "cuelinks-verification": "VERIFY-CL-ITU83LT7",
+    },
   },
 };
 
