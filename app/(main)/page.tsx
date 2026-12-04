@@ -32,6 +32,9 @@ export default function Home() {
             name: "goshopp",
             url: `${SITE_URL}/`,
             logo: `${SITE_URL}/apple-icon`,
+            description:
+              "Shopping search for India that compares luxury, everyday and budget picks for the same product across stores.",
+            areaServed: { "@type": "Country", name: "India" },
           },
         ],
       }}
